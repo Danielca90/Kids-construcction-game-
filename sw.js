@@ -1,14 +1,14 @@
 // Fichitas: guarda el juego en el dispositivo para jugar sin internet.
 // Cambia VERSION cada vez que se publique una versión nueva.
-const VERSION = 'fichitas-v16';
+const VERSION = 'fichitas-inicio-v1';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
-  './apple-touch-icon.png', './3d/', './3d/index.html'];
+  './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('fichitas-') && k !== VERSION).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
