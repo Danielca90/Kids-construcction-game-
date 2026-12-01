@@ -1,31 +1,86 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Phaser from "phaser";
-import { EscenaVacia } from "./EscenaVacia.js";
+import { EscenaGranja } from "./EscenaGranja.js";
+import { EventBus } from "./EventBus.js";
 import Icono from "../ui/Icono.jsx";
+import inicio from "../data/inicio.json";
+import mundo from "../data/mundos/granja.json";
 
-// Pantalla de juego: monta Phaser solo cuando el niño entra al mundo.
-export default function JuegoGranja({ onVolver }) {
+// Pantalla de juego: el mundo en Phaser a pantalla completa y, encima, la capa de
+// React con la barra (volver, progreso, repetir) y la burbuja de Pío.
+export default function JuegoGranja({ construidas = [], onProgreso, onVolver }) {
   const contenedor = useRef(null);
+  const alProgresar = useRef(onProgreso);
+  alProgresar.current = onProgreso;
+
+  const [progreso, setProgreso] = useState({ construidas: construidas.length, total: mundo.piezas.length });
+  const [mensaje, setMensaje] = useState("");
 
   useEffect(() => {
+    const onP = (p) => {
+      setProgreso(p);
+      alProgresar.current?.(p);
+    };
+    EventBus.on("progreso:actualizado", onP);
+    EventBus.on("pio:dice", setMensaje);
+
     const juego = new Phaser.Game({
       type: Phaser.AUTO,
       parent: contenedor.current,
-      backgroundColor: "#fbf7ef",
+      backgroundColor: "#BEE3F8",
       scale: { mode: Phaser.Scale.RESIZE, width: "100%", height: "100%" },
-      scene: [EscenaVacia],
     });
-    return () => juego.destroy(true);
+    juego.scene.add("granja", EscenaGranja, true, { construidas });
+
+    return () => {
+      EventBus.off("progreso:actualizado", onP);
+      EventBus.off("pio:dice", setMensaje);
+      juego.destroy(true);
+    };
+    // Solo al montar: el estado inicial de piezas se pasa una vez.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="p-3">
-        <button onClick={onVolver} className="rounded-xl bg-white px-4 py-2 shadow">
-          <span className="flex items-center gap-2"><Icono nombre="casa" size={20} /> Volver</span>
+    <div className="relative h-full overflow-hidden">
+      <div ref={contenedor} className="absolute inset-0" />
+
+      <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+        <button
+          onClick={onVolver}
+          className="pointer-events-auto flex h-12 items-center gap-2 rounded-2xl bg-white/90 px-4 text-[#2D3748] shadow-md active:scale-95"
+        >
+          <Icono nombre="casa" size={22} />
+          <span className="hidden sm:inline">Volver</span>
         </button>
+
+        <div className="pointer-events-auto flex items-center gap-2 rounded-2xl bg-white/90 py-1 pl-4 pr-1 shadow-md">
+          <div className="flex gap-1.5" aria-label={`${progreso.construidas} de ${progreso.total} piezas`}>
+            {Array.from({ length: progreso.total }, (_, i) => (
+              <span
+                key={i}
+                className={`h-3.5 w-3.5 rounded-full border-2 border-[#6B46C1] ${i < progreso.construidas ? "bg-[#6B46C1]" : ""}`}
+              />
+            ))}
+          </div>
+          <button
+            aria-label="Repetir instrucción"
+            onClick={() => EventBus.emit("voz:repetir")}
+            className="grid h-10 w-10 place-items-center rounded-xl text-[#6B46C1] active:scale-95"
+          >
+            <Icono nombre="altavoz" size={24} />
+          </button>
+        </div>
       </div>
-      <div ref={contenedor} className="min-h-0 flex-1" />
+
+      {mensaje && (
+        <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-2xl bg-white/95 p-3 shadow-lg md:right-auto md:max-w-sm">
+          <div className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-[#fff0e8] text-3xl">
+            {inicio.personaje.avatarRespaldo}
+          </div>
+          <p className="text-lg font-semibold text-[#2D3748]">{mensaje}</p>
+        </div>
+      )}
     </div>
   );
 }
