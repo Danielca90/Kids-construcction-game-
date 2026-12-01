@@ -28,7 +28,7 @@ export function bootEngine() {
     callbacks: {
       postBoot: g => {
         const c = g.canvas; c.id = 'motor'; c.setAttribute('aria-hidden', 'true'); fit()
-        for (const s of g.scene.getScenes(false)) g.scene.sleep(s.scene.key)
+        for (const s of g.scene.getScenes(true)) g.scene.sleep(s.scene.key)
         setVisible(null); readyResolve()
       },
     },
@@ -50,7 +50,8 @@ export function setVisible(key: SceneKey | null) {
   if (!game || !game.canvas) return
   for (const s of game.scene.getScenes(false)) {
     const k = s.scene.key as SceneKey
-    if (k === key) { if (!s.scene.isActive()) game.scene.wake(k) } else if (s.scene.isActive()) game.scene.sleep(k)
+    // run = arranca la escena si nunca arrancó, o la despierta si estaba dormida
+    if (k === key) { if (!s.scene.isActive()) game.scene.run(k) } else if (s.scene.isActive()) game.scene.sleep(k)
   }
   game.canvas.style.display = key ? '' : 'none'
   if (key) game.loop.wake(); else game.loop.sleep()

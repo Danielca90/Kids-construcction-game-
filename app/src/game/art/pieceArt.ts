@@ -7,8 +7,8 @@ import { CAT, COL, PL, STUD_H, STUD_W, type Piece } from '../../data/pieces'
 type Ctx = CanvasRenderingContext2D
 type Stops = [number, string][]
 export type Part = 'all' | 'base' | 'disc'
-/** n normal · d disco de rueda · g silueta gris · gn silueta con brillo · gs silueta con borde · f volando (con sombra) */
-export type Variant = 'n' | 'd' | 'g' | 'gn' | 'gs' | 'f'
+/** n normal · d disco de rueda · g silueta gris · gn silueta con brillo · gs silueta con borde · f volando (con sombra) · s a color con brillo (seleccionada) · w entera (la rueda con su disco) */
+export type Variant = 'n' | 'w' | 'd' | 'g' | 'gn' | 'gs' | 'f' | 's'
 export type PieceLike = Pick<Piece, 'k' | 'c' | 'w' | 'h'>
 
 let cv = (c: string) => c                                       // filtro de color: normal o gris
@@ -170,13 +170,14 @@ export function canvasFor(s: PieceLike, u: number, v: Variant): { cnv: HTMLCanva
   const wheel = CAT[s.k].kind === 'wheel'
   try {
     if (v === 'n') { cv = x => x; paint(ctx, wheel ? 'base' : 'all') }
+    else if (v === 'w') { cv = x => x; paint(ctx, 'all') }
     else if (v === 'd') { cv = x => x; paint(ctx, 'disc') }
     else if (v === 'g') { cv = gray; paint(ctx, 'all') }
-    else if (v === 'gn' || v === 'gs') {
-      cv = gray; const t = fresh(); paint(t.getContext('2d')!, 'all')
-      const k = Math.max(1, u / 40), inner = v === 'gn' ? 2 * k : 1.5 * k, outer = v === 'gn' ? 8 * k : 10 * k
+    else if (v === 'gn' || v === 'gs' || v === 's') {
+      cv = v === 's' ? (x => x) : gray; const t = fresh(); paint(t.getContext('2d')!, 'all')
+      const k = Math.max(1, u / 40), inner = v === 'gs' ? 1.5 * k : 2 * k, outer = v === 'gs' ? 10 * k : 8 * k
       ctx.shadowColor = '#ff6a00'; ctx.shadowBlur = inner; ctx.drawImage(t, 0, 0); ctx.drawImage(t, 0, 0); if (v === 'gs') ctx.drawImage(t, 0, 0)
-      ctx.shadowColor = v === 'gn' ? '#ffcf33' : '#ffb000'; ctx.shadowBlur = outer; ctx.drawImage(t, 0, 0)
+      ctx.shadowColor = v === 'gs' ? '#ffb000' : '#ffcf33'; ctx.shadowBlur = outer; ctx.drawImage(t, 0, 0)
     } else {
       cv = x => x; const t = fresh(); paint(t.getContext('2d')!, 'all')
       ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = Math.max(2, u * 0.12); ctx.shadowOffsetY = Math.max(2, u * 0.16); ctx.drawImage(t, 0, 0)
