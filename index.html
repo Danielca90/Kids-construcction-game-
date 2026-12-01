@@ -314,9 +314,11 @@ button:focus-visible{outline:3px solid #145880;outline-offset:2px}
     <div id="modes">
       <button class="mode cont hidden" id="cont"></button>
       <button class="mode free" id="goFree">🎨 Modo libre</button>
+      <!-- web-modes -->
       <button class="mode rescue" id="goRescue">🚨 Rescate</button>
       <a class="mode m3d hidden" id="go3d" href="3d/">🧊 3D</a>
       <button class="mode papa hidden" id="goPapa"></button>
+      <!-- /web-modes -->
     </div>
     <div id="diffs"></div>
   </div>
@@ -364,6 +366,7 @@ button:focus-visible{outline:3px solid #145880;outline-offset:2px}
   <div style="font-size:64px;line-height:1">🔓</div><h3 id="buyT"></h3><div id="buyP" class="earn"></div>
   <div class="btns"><button id="buyNo" style="font-size:30px;width:72px;height:72px;background:#e8f4fb;box-shadow:0 5px 0 #9ccde6">✕</button><button id="buyOk" style="font-size:40px;width:96px;height:96px;background:#ffd84d;box-shadow:0 6px 0 #d4a900">✓</button></div>
 </div></div>
+<!-- parents -->
 <div id="parents" class="ov"><div class="box">
   <h3>Solo papás</h3>
   <div id="pcode"><div class="dots" id="pdots"></div><div class="keys" id="pkeys"></div></div>
@@ -380,6 +383,7 @@ button:focus-visible{outline:3px solid #145880;outline-offset:2px}
   </div>
   <button class="pbtn ghostb" id="pClose">Cerrar</button>
 </div></div>
+<!-- /parents -->
 <div id="mixer" class="ov"><div class="box">
   <h3>🎨 Mezclar colores</h3>
   <div id="mixPot"></div><div id="mixDrops"></div>
@@ -860,7 +864,8 @@ const FIGURES=MODELS.concat(RESCUE).map(m=>{
 }).sort((a,b)=>a.steps.length-b.steps.length);
 
 // ================== GUARDADO EN EL DISPOSITIVO ==================
-const KEY='fichitas_v1';
+const constructionEdition=document.documentElement.dataset.edition==='android';
+const KEY=constructionEdition?'fichitas_construccion_v1':'fichitas_v1';
 let save={stars:{},prog:{},muted:false,unlockAll:false,custom:[],free:[],draft:{id:null,pieces:[]}};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)save=Object.assign(save,s)}catch(e){}
 save.mix=save.mix||[];applyMix();save.prog=save.prog||{};save.custom=save.custom||[];save.free=save.free||[];save.draft=save.draft||{id:null,pieces:[]};
@@ -875,7 +880,7 @@ function customFigure(c){
   F.lvl=lvlFor(F.steps.length);finishFigure(F);return F;
 }
 let FIGS=[];
-function rebuildFigs(){FIGS=FIGURES.concat(save.custom.filter(c=>c.pieces.length).map(customFigure))}
+function rebuildFigs(){FIGS=constructionEdition?FIGURES.filter(F=>!F.set):FIGURES.concat(save.custom.filter(c=>c.pieces.length).map(customFigure))}
 rebuildFigs();
 
 const $=s=>document.querySelector(s);
@@ -987,10 +992,10 @@ function enShape(k){if(EN_SH[k])return EN_SH[k];if(k[0]==='b')return'brick';if(k
   if(k[0]==='s'||k[0]==='q')return'slope';if(k==='rd')return'round brick';if(k==='ojo')return'eye';if(k==='ar')return'arch';if(k==='ru')return'wheel';return'brick'}
 const PRAISE=['Good job!','Great!','Awesome!','Well done!','Super!','Nice!'];
 let enVoice=null;
-function pickVoice(){try{const vs=speechSynthesis.getVoices();
+function pickVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>!constructionEdition||v.localService);
   enVoice=vs.find(v=>/en[-_]US/i.test(v.lang)&&/Samantha|Ava|Allison|Google US English|Karen/i.test(v.name))||vs.find(v=>/en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}catch(e){}}
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
-function say(text,queue){if(save.muted||save.noEnglish)return;
+function say(text,queue){if(save.muted||save.noEnglish||(constructionEdition&&!enVoice))return;
   try{const u=new SpeechSynthesisUtterance(text);u.lang='en-US';if(enVoice)u.voice=enVoice;u.rate=.85;u.pitch=1.15;
     if(!queue)speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function word(text,color,where){if(save.noEnglish)return;const host=where||$('#stage');host.querySelectorAll('.word').forEach(w=>w.remove());const d=document.createElement('div');d.className='word';
@@ -998,10 +1003,10 @@ function word(text,color,where){if(save.noEnglish)return;const host=where||$('#s
 const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
 
 // La voz siempre arranca activada al abrir el juego (se puede quitar en el panel, pero vuelve al abrir).
-save.noEnglish=false;
+if(!constructionEdition)save.noEnglish=false;
 // iPad/iPhone solo dejan hablar si la primera voz sale de un toque: al primer toque se "despierta" la voz en silencio.
 let voiceReady=false;
-function wakeVoice(){if(voiceReady)return;voiceReady=true;
+function wakeVoice(){if(voiceReady||constructionEdition)return;voiceReady=true;
   try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='en-US';speechSynthesis.speak(u);pickVoice()}catch(e){}}
 document.addEventListener('pointerdown',wakeVoice,{capture:true});
 document.addEventListener('touchend',wakeVoice,{capture:true,once:true});
@@ -1103,8 +1108,10 @@ function renderHome(){
   if(last>=0&&progOf(FIGS[last])){const F=FIGS[last];
     cont.innerHTML=`▶ Seguir ${escH(F.emo)} ${escH(F.name)} <span style="opacity:.7">${Math.round(progOf(F).placed/F.steps.length*100)}%</span>`;
     cont.dataset.i=last;cont.classList.remove('hidden')}else cont.classList.add('hidden');
-  const nc=FIGS.filter(F=>F.custom).length;
-  $('#goPapa').classList.toggle('hidden',!nc);$('#goPapa').textContent=`👨 De papá (${nc})`;
+  if(!constructionEdition){
+    const nc=FIGS.filter(F=>F.custom).length;
+    $('#goPapa').classList.toggle('hidden',!nc);$('#goPapa').textContent=`👨 De papá (${nc})`;
+  }
   const D=$('#diffs');D.innerHTML='';
   for(let n=1;n<LEVELS.length;n++){
     const d=DIFF[n],figs=FIGURES.filter(F=>F.lvl===n&&!F.set),done=figs.filter(F=>save.stars[F.id]>0).length;
@@ -1128,9 +1135,9 @@ $('#buyNo').addEventListener('click',()=>$('#buy').classList.remove('show'));
 $('#buyOk').addEventListener('click',()=>{const n=buyLvl;if(!canBuy(n))return;save.coins-=LEVEL_COST[n];save.lvlOwned.push(n);persist();
   $('#buy').classList.remove('show');sFan();sCoin();say('Level '+n+' unlocked!');confetti();renderHome();if($('#win').classList.contains('show'))updWinNext()});
 $('#cont').addEventListener('click',()=>{ac();sTap();openFig(+$('#cont').dataset.i)});
-try{if(window.top===window&&/^https?:$/.test(location.protocol))$('#go3d').classList.remove('hidden')}catch(e){}
-$('#goRescue').addEventListener('click',()=>{ac();sTap();curLvl='rescate';show('menu')});
-$('#goPapa').addEventListener('click',()=>{ac();sTap();curLvl='papa';show('menu')});
+try{if(window.top===window&&/^https?:$/.test(location.protocol))$('#go3d')?.classList.remove('hidden')}catch(e){}
+$('#goRescue')?.addEventListener('click',()=>{ac();sTap();curLvl='rescate';show('menu')});
+$('#goPapa')?.addEventListener('click',()=>{ac();sTap();curLvl='papa';show('menu')});
 $('#goFree').addEventListener('click',()=>{ac();sTap();openEditor('free')});
 $('#back').addEventListener('pointerdown',()=>{ac();show('home')});
 
@@ -1768,7 +1775,7 @@ $('#pRestore').addEventListener('change',async ev=>{
 });
 // pide al aparato no borrar los datos del juego
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-if(location.hash==='#desbloquear'){save.unlockAll=true;persist()}
+if(!constructionEdition&&location.hash==='#desbloquear'){save.unlockAll=true;persist()}
 
 let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(busy&&!$('#bag').classList.contains('show'))return;
   screen==='home'?renderHome():screen==='menu'?renderMenu():screen==='game'?render():renderEditor()},120)});

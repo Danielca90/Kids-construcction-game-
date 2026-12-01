@@ -1,6 +1,6 @@
 """Regressions for the first construction and the mobile free-build toolbar."""
 import asyncio
-from playwright.async_api import async_playwright
+from playwright.async_api import async_playwright, expect
 from h import start
 
 
@@ -43,11 +43,11 @@ async def main():
         await page.tap('#homeBtn')
         await page.tap('#back')
         await page.tap('#goFree')
-        assert await page.locator('#eColors .sw:visible').count() == 6
-        assert await page.locator('#eShapes .tile:visible').count() == 4
+        await expect(page.locator('#eColors .sw:visible')).to_have_count(6)
+        await expect(page.locator('#eShapes .tile:visible')).to_have_count(4)
         assert await page.locator('#eUndo').is_disabled()
         await page.tap('#ePalette')
-        assert await page.locator('#eShapes .tile:visible').count() == 29
+        await expect(page.locator('#eShapes .tile:visible')).to_have_count(29)
         await page.tap('#ePalette')
         board = await page.locator('#eBoard').bounding_box()
         await page.touchscreen.tap(board['x']+board['width']/2, board['y']+board['height']-12)

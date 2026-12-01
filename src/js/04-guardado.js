@@ -1,5 +1,6 @@
 // ================== GUARDADO EN EL DISPOSITIVO ==================
-const KEY='fichitas_v1';
+const constructionEdition=document.documentElement.dataset.edition==='android';
+const KEY=constructionEdition?'fichitas_construccion_v1':'fichitas_v1';
 let save={stars:{},prog:{},muted:false,unlockAll:false,custom:[],free:[],draft:{id:null,pieces:[]}};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)save=Object.assign(save,s)}catch(e){}
 save.mix=save.mix||[];applyMix();save.prog=save.prog||{};save.custom=save.custom||[];save.free=save.free||[];save.draft=save.draft||{id:null,pieces:[]};
@@ -14,7 +15,7 @@ function customFigure(c){
   F.lvl=lvlFor(F.steps.length);finishFigure(F);return F;
 }
 let FIGS=[];
-function rebuildFigs(){FIGS=FIGURES.concat(save.custom.filter(c=>c.pieces.length).map(customFigure))}
+function rebuildFigs(){FIGS=constructionEdition?FIGURES.filter(F=>!F.set):FIGURES.concat(save.custom.filter(c=>c.pieces.length).map(customFigure))}
 rebuildFigs();
 
 const $=s=>document.querySelector(s);

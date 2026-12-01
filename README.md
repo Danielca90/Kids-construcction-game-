@@ -39,3 +39,15 @@ Cada cambio que se sube a `main` se publica solo (Publish directory: `.`).
 
 ## Instalar en el iPad
 Abrir el enlace de Netlify en Safari → Compartir → **Agregar a pantalla de inicio**.
+
+## Edición Android
+
+La edición para Google Play contiene los siete niveles de construcción y el modo libre. El juego se incluye en el paquete, funciona sin conexión y guarda el avance de esta edición en el dispositivo.
+
+Con JDK 17, Android SDK 36, Build Tools 35.0.0 y Python 3, ejecuta desde la carpeta `android`:
+
+```sh
+./gradlew assembleDebug bundleRelease
+```
+
+El APK de prueba queda en `build/outputs/apk/debug/`. El AAB de lanzamiento queda en `build/outputs/bundle/release/` y requiere la firma con la clave de carga del editor antes de subirlo a Google Play.

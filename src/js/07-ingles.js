@@ -8,10 +8,10 @@ function enShape(k){if(EN_SH[k])return EN_SH[k];if(k[0]==='b')return'brick';if(k
   if(k[0]==='s'||k[0]==='q')return'slope';if(k==='rd')return'round brick';if(k==='ojo')return'eye';if(k==='ar')return'arch';if(k==='ru')return'wheel';return'brick'}
 const PRAISE=['Good job!','Great!','Awesome!','Well done!','Super!','Nice!'];
 let enVoice=null;
-function pickVoice(){try{const vs=speechSynthesis.getVoices();
+function pickVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>!constructionEdition||v.localService);
   enVoice=vs.find(v=>/en[-_]US/i.test(v.lang)&&/Samantha|Ava|Allison|Google US English|Karen/i.test(v.name))||vs.find(v=>/en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}catch(e){}}
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
-function say(text,queue){if(save.muted||save.noEnglish)return;
+function say(text,queue){if(save.muted||save.noEnglish||(constructionEdition&&!enVoice))return;
   try{const u=new SpeechSynthesisUtterance(text);u.lang='en-US';if(enVoice)u.voice=enVoice;u.rate=.85;u.pitch=1.15;
     if(!queue)speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function word(text,color,where){if(save.noEnglish)return;const host=where||$('#stage');host.querySelectorAll('.word').forEach(w=>w.remove());const d=document.createElement('div');d.className='word';
@@ -19,10 +19,10 @@ function word(text,color,where){if(save.noEnglish)return;const host=where||$('#s
 const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
 
 // La voz siempre arranca activada al abrir el juego (se puede quitar en el panel, pero vuelve al abrir).
-save.noEnglish=false;
+if(!constructionEdition)save.noEnglish=false;
 // iPad/iPhone solo dejan hablar si la primera voz sale de un toque: al primer toque se "despierta" la voz en silencio.
 let voiceReady=false;
-function wakeVoice(){if(voiceReady)return;voiceReady=true;
+function wakeVoice(){if(voiceReady||constructionEdition)return;voiceReady=true;
   try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='en-US';speechSynthesis.speak(u);pickVoice()}catch(e){}}
 document.addEventListener('pointerdown',wakeVoice,{capture:true});
 document.addEventListener('touchend',wakeVoice,{capture:true,once:true});

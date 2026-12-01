@@ -1,0 +1,23 @@
+plugins { id 'com.android.application' version '8.10.1' }
+
+android {
+    namespace 'io.github.danielca90.fichitas'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'io.github.danielca90.fichitas'
+        minSdk 23
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+    sourceSets.main.assets.srcDir layout.buildDirectory.dir('gameAssets')
+}
+
+def gameAssets = tasks.register('gameAssets', Exec) {
+    def destination = layout.buildDirectory.dir('gameAssets')
+    inputs.dir('../src')
+    outputs.dir(destination)
+    doFirst { destination.get().asFile.mkdirs() }
+    commandLine 'python3', '../src/build.py', '--android', destination.get().file('index.html').asFile
+}
+tasks.named('preBuild').configure { dependsOn gameAssets }

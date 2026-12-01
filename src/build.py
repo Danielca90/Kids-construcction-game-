@@ -6,7 +6,7 @@
 #   src/css/*.css      estilos, en el orden de su número
 #   src/js/*.js        lógica, en el orden de JS_ORDER (cada archivo es una sección del juego)
 #   src/js/models.js   los modelos para armar
-import pathlib, sys
+import pathlib, re, sys
 
 root = pathlib.Path(__file__).resolve().parent
 
@@ -34,12 +34,17 @@ JS_ORDER = [
 def read(p):
     return p.read_text(encoding='utf-8')
 
-def build():
+def build(android=False):
     page = read(root / 'page.html')
+    if android:
+        page = page.replace('<html lang="es">', '<html lang="es" data-edition="android">')
+        page = re.sub(r'<!-- web-modes -->.*?<!-- /web-modes -->', '', page, flags=re.S)
+        page = re.sub(r'<!-- parents -->.*?<!-- /parents -->', read(root / 'android' / 'parents.html'), page, flags=re.S)
     css = ''.join(read(p) for p in sorted((root / 'css').glob('*.css')))
     js = ''
     for name in JS_ORDER:
-        t = read(root / 'js' / name)
+        folder = 'android' if android and name == '16-panel-papas.js' else 'js'
+        t = read(root / folder / name)
         js += t if t.endswith('\n') else t + '\n'
     missing = sorted(p.name for p in (root / 'js').glob('*.js') if p.name not in JS_ORDER)
     if missing:
@@ -68,6 +73,10 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){
     return html
 
 if __name__ == '__main__':
+    if '--android' in sys.argv:
+        out = pathlib.Path(sys.argv[sys.argv.index('--android') + 1])
+        out.write_text(build(android=True), encoding='utf-8')
+        sys.exit(0)
     html = build()
     (root.parent / 'index.html').write_text(for_netlify(html), encoding='utf-8')
     print('index.html listo')

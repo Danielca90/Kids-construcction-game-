@@ -22,8 +22,10 @@ function renderHome(){
   if(last>=0&&progOf(FIGS[last])){const F=FIGS[last];
     cont.innerHTML=`▶ Seguir ${escH(F.emo)} ${escH(F.name)} <span style="opacity:.7">${Math.round(progOf(F).placed/F.steps.length*100)}%</span>`;
     cont.dataset.i=last;cont.classList.remove('hidden')}else cont.classList.add('hidden');
-  const nc=FIGS.filter(F=>F.custom).length;
-  $('#goPapa').classList.toggle('hidden',!nc);$('#goPapa').textContent=`👨 De papá (${nc})`;
+  if(!constructionEdition){
+    const nc=FIGS.filter(F=>F.custom).length;
+    $('#goPapa').classList.toggle('hidden',!nc);$('#goPapa').textContent=`👨 De papá (${nc})`;
+  }
   const D=$('#diffs');D.innerHTML='';
   for(let n=1;n<LEVELS.length;n++){
     const d=DIFF[n],figs=FIGURES.filter(F=>F.lvl===n&&!F.set),done=figs.filter(F=>save.stars[F.id]>0).length;
@@ -47,9 +49,9 @@ $('#buyNo').addEventListener('click',()=>$('#buy').classList.remove('show'));
 $('#buyOk').addEventListener('click',()=>{const n=buyLvl;if(!canBuy(n))return;save.coins-=LEVEL_COST[n];save.lvlOwned.push(n);persist();
   $('#buy').classList.remove('show');sFan();sCoin();say('Level '+n+' unlocked!');confetti();renderHome();if($('#win').classList.contains('show'))updWinNext()});
 $('#cont').addEventListener('click',()=>{ac();sTap();openFig(+$('#cont').dataset.i)});
-try{if(window.top===window&&/^https?:$/.test(location.protocol))$('#go3d').classList.remove('hidden')}catch(e){}
-$('#goRescue').addEventListener('click',()=>{ac();sTap();curLvl='rescate';show('menu')});
-$('#goPapa').addEventListener('click',()=>{ac();sTap();curLvl='papa';show('menu')});
+try{if(window.top===window&&/^https?:$/.test(location.protocol))$('#go3d')?.classList.remove('hidden')}catch(e){}
+$('#goRescue')?.addEventListener('click',()=>{ac();sTap();curLvl='rescate';show('menu')});
+$('#goPapa')?.addEventListener('click',()=>{ac();sTap();curLvl='papa';show('menu')});
 $('#goFree').addEventListener('click',()=>{ac();sTap();openEditor('free')});
 $('#back').addEventListener('pointerdown',()=>{ac();show('home')});
 
