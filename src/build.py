@@ -6,6 +6,7 @@
 #   src/css/*.css      estilos, en el orden de su número
 #   src/js/*.js        lógica, en el orden de JS_ORDER (cada archivo es una sección del juego)
 #   src/js/models.js   los modelos para armar
+#   lib/phaser.min.js  motor Phaser 3 (lo usa 12a-motor-armado.js); va como archivo aparte para que el aparato lo guarde una vez
 import pathlib, sys
 
 root = pathlib.Path(__file__).resolve().parent
@@ -23,7 +24,8 @@ JS_ORDER = [
     '09-inicio.js',                    # pantalla de inicio, monedas
     '10-menu-modelos.js',
     '11-navegacion.js',
-    '12-juego.js',                     # armar modelos guiados
+    '12a-motor-armado.js',             # motor de armado con Phaser: tablero, cámara, vuelo y efectos
+    '12-juego.js',                     # armar modelos guiados (reglas; el dibujo lo hace el motor)
     '13-editor.js',                    # modo libre y modo papá: estado, dibujo, imán
     '14-mezclador.js',                 # mezclador de colores
     '15-editor-gestos.js',             # tocar, arrastrar, flechas, guardar
@@ -73,5 +75,10 @@ if __name__ == '__main__':
     print('index.html listo')
     if '--artifact' in sys.argv:
         out = pathlib.Path(sys.argv[sys.argv.index('--artifact') + 1])
+        # la copia para Claude es un solo archivo: Phaser va adentro
+        tag = '<script src="lib/phaser.min.js"></script>'
+        assert tag in html
+        lib = read(root.parent / 'lib' / 'phaser.min.js').replace('</script', '<\\/script')
+        html = html.replace(tag, '<script>' + lib + '</script>', 1)
         out.write_text(html, encoding='utf-8')
         print('copia para Claude lista:', out)

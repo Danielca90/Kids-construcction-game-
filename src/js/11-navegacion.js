@@ -1,5 +1,5 @@
 // ================== NAVEGACIÓN ==================
-function show(name){screen=name;['home','menu','game','editor'].forEach(n=>$('#'+n).classList.toggle('hidden',n!==name));
+function show(name){screen=name;['home','menu','game','editor'].forEach(n=>$('#'+n).classList.toggle('hidden',n!==name));Motor.setVisible(name==='game');
   requestAnimationFrame(()=>{if(name==='home')renderHome();else if(name==='menu')renderMenu();else if(name==='game'){render();checkBag()}else renderEditor()})}
 function openFig(i,transfer=false){hint=false;demoStep=false;transferFigure=transfer;figIdx=i;const F=fig();curLvl=F.custom?'papa':F.set?F.set:F.lvl;save.last=F.id;
   const pr=save.prog[F.id];st=(pr&&pr.v===5&&pr.placed<F.steps.length&&progOk(F,pr))?pr:newState();

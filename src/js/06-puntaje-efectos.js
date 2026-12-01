@@ -13,7 +13,7 @@ function updScore(bump){
 function scoreHit(el){
   st.streak=(st.streak||0)+1;const m=multOf(st.streak),pts=10*m;st.score=(st.score||0)+pts;
   if(guidedLevel()){updScore(false);return}
-  const r=el?el.getBoundingClientRect():stage.getBoundingClientRect();ptsPop('+'+pts,r.left+r.width/2,r.top-10);
+  const r=el?(el.getBoundingClientRect?el.getBoundingClientRect():el):stage.getBoundingClientRect();   // el: elemento o rectángulo (Motor.stepRect)ptsPop('+'+pts,r.left+r.width/2,r.top-10);
   const mile={3:'Great!',6:'Awesome!',10:'Perfect!',15:'Super star!',20:'Amazing!'}[st.streak];
   if(mile){setTimeout(()=>{say(mile,true)},200);setTimeout(()=>word(mile.toUpperCase(),'#ffd84d'),650);sFan()}
   updScore(true);
@@ -23,7 +23,7 @@ function scoreMiss(t){
   const r=t.getBoundingClientRect();ptsPop(lost?'-'+lost:'Miss',r.left+r.width/2,r.top,true);updScore(false);
 }
 
-// ================== EFECTOS DE ENCAJE ==================
+// ================== EFECTOS DE ENCAJE (modo libre; en el juego guiado los hace el motor Phaser) ==================
 function sparks(x,y,color,n=10){
   for(let i=0;i<n;i++){const d=document.createElement('div');d.className='spark';d.style.background=i%3?color:'#fff';
     d.style.left=x+'px';d.style.top=y+'px';document.body.appendChild(d);
@@ -32,5 +32,4 @@ function sparks(x,y,color,n=10){
       {transform:`translate(${Math.cos(ang)*dist}px,${Math.sin(ang)*dist}px) scale(.3) rotate(${Math.random()*360}deg)`,opacity:0}],
       {duration:450+Math.random()*250,easing:'cubic-bezier(.2,.7,.4,1)'});
     an.onfinish=()=>d.remove()}}
-function shakeBoard(){board.classList.remove('shake');void board.offsetWidth;board.classList.add('shake')}
 

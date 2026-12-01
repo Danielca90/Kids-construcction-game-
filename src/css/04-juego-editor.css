@@ -34,8 +34,6 @@ aside{flex:0 0 clamp(210px,30vw,360px);display:flex;flex-direction:column;gap:12
 .spark{position:fixed;z-index:55;width:9px;height:9px;border-radius:2px;pointer-events:none}
 .board.shake{animation:shake .22s ease-out}
 @keyframes shake{0%{transform:translate(0,0)}25%{transform:translate(0,3px)}50%{transform:translate(-2px,-1px)}75%{transform:translate(1px,1px)}100%{transform:translate(0,0)}}
-.shine{position:absolute;inset:-10% -30%;pointer-events:none;z-index:20;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%);animation:shine .9s ease-in-out forwards}
-@keyframes shine{from{transform:translateX(-70%)}to{transform:translateX(70%)}}
 .word{position:absolute;left:50%;top:10%;z-index:30;pointer-events:none;white-space:nowrap;font-weight:900;font-size:clamp(34px,6.5vw,68px);
   color:#fff!important;letter-spacing:1px;
   text-shadow:2px 0 0 #111,-2px 0 0 #111,0 2px 0 #111,0 -2px 0 #111,1.5px 1.5px 0 #111,-1.5px -1.5px 0 #111,1.5px -1.5px 0 #111,-1.5px 1.5px 0 #111,0 4px 6px rgba(0,0,0,.25);
@@ -69,7 +67,6 @@ aside{flex:0 0 clamp(210px,30vw,360px);display:flex;flex-direction:column;gap:12
 .sw.sel{outline:4px solid #24506b;outline-offset:2px}
 .stage{flex:1;min-width:0;position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(#bfe9ff 0%,#e6f7ff 72%,#9be27a 72%,#7fcf5b 100%);box-shadow:0 4px 0 #9ccde6}
 .wrap{position:absolute;display:flex;flex-direction:column;align-items:center}
-#boardWrap{transform-origin:0 0;transition:transform .8s cubic-bezier(.4,0,.2,1)}
 .board{position:relative}
 .plate{background:#4cb54a;border-radius:6px;box-shadow:inset 0 -6px 0 #2f8f33}
 .grid{position:absolute;inset:0;pointer-events:none}

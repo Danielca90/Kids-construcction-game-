@@ -23,6 +23,8 @@ async def start(p,vp='ipad',url=ROOT,init=None,rate=None):
     if rate:
         cdp=await ctx.new_cdp_session(page)
         await cdp.send('Animation.enable');await cdp.send('Animation.setPlaybackRate',{'playbackRate':rate})
+        # el motor Phaser tiene su propio reloj: se acelera igual que las animaciones CSS
+        await page.evaluate(f'Motor.setSpeed({rate})')
     return b,ctx,page,errs
 async def touch(cdp,typ,x=None,y=None):
     pts=[] if typ=='touchEnd' else [{'x':x,'y':y,'id':1}]

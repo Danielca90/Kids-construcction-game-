@@ -34,7 +34,7 @@
   <header><button class="rbtn" id="homeBtn" aria-label="Modelos">🏠</button><span class="name" id="figName"></span><span class="sp"></span><span class="pill" id="bagPill"></span><button class="rbtn" id="gameHint" aria-label="Mostrar pista" aria-pressed="false">💡</button><span class="pill" id="scorePill">🎯 0</span><span class="pill" id="stars">⭐ 0</span><button class="rbtn mus" aria-label="Música">🎵</button><button class="rbtn snd" aria-label="Sonido">🔊</button></header>
   <main>
     <aside><div id="modelBox" class="panel"><div id="model"></div></div><div id="tray" class="panel"></div></aside>
-    <section class="stage" id="stage"><div class="wrap" id="boardWrap"><div class="board" id="board"></div><button id="gameTarget" class="hidden" aria-label="Buscar la ficha de esta silueta"></button><div class="plate" id="plate"></div></div></section>
+    <section class="stage" id="stage"><button id="gameTarget" class="hidden" aria-label="Buscar la ficha de esta silueta"></button><!-- el tablero lo dibuja el motor Phaser (#motor) --></section>
   </main>
 </div>
 <!-- EDITOR (modo libre / modo papá) -->
@@ -100,6 +100,7 @@
   <button class="pbtn gold" id="sOk">💾 Guardar</button>
   <button class="pbtn ghostb" id="sCancel">Cancelar</button>
 </div></div>
+<script src="lib/phaser.min.js"></script>
 <script>
 /*@JS*/
 </script>

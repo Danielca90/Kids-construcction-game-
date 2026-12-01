@@ -1,5 +1,5 @@
 // ================== JUEGO: estado y sobres ==================
-const board=$('#board'),plate=$('#plate'),stage=$('#stage'),tray=$('#tray'),model=$('#model'),wrap=$('#boardWrap');
+const stage=$('#stage'),tray=$('#tray'),model=$('#model');
 const nBags=()=>fig().bags.length;
 const hasBags=()=>nBags()>1;
 function bagIdx(i){const B=fig().bags;let b=0;while(b+1<B.length&&B[b+1]<=i)b++;return b}
@@ -56,14 +56,11 @@ function render(){
   $('#stars').textContent=done?'⭐ '+(save.stars[F.id]||0):'🧱 '+(N-st.placed);
   updScore(false);
   // ---- cámara: el tablero se dibuja entero y la cámara hace zoom/paneo suave hacia donde se está armando ----
+  // (el dibujo lo hace el motor Phaser: 12a-motor-armado.js; aquí solo se calcula qué mostrar)
   const r=stage.getBoundingClientRect(),RS=F.rows*PL;
   C=Math.max(6,Math.min(r.width*.9/F.cols,r.height*.8/(RS+.6),110));             // escala que muestra todo
-  board.style.width=F.cols*C+'px';board.style.height=RS*C+'px';
-  plate.style.width=(F.cols+.8)*C+'px';plate.style.height=Math.max(6,Math.min(C*.5,40))+'px';
-  const plateH=parseFloat(plate.style.height);
-  wrap.style.width=(F.cols+.8)*C+'px';
+  const plateH=Math.max(6,Math.min(C*.5,40));
   const L0=(r.width-(F.cols+.8)*C)/2,T0=(r.height-RS*C-plateH)/2+r.height*.04;
-  wrap.style.left=L0+'px';wrap.style.top=T0+'px';
   let z=1,tx=0,ty=0;
   const waitingBag=hasBags()&&st.opened<cb;
   if(!done&&!waitingBag&&C<34){
@@ -79,16 +76,8 @@ function render(){
     if(H>r.height)ty=Math.min(-T0+20,Math.max(r.height-T0-H-20,ty));
   }
   cam={L0,T0,tx,ty,z};
-  wrap.style.transform=`translate(${tx}px,${ty}px) scale(${z})`;
-  board.className='board';board.innerHTML='';
-  const car=document.createElement('div');car.className='layer car';board.appendChild(car);
-  const fr=document.createDocumentFragment();
-  F.steps.forEach((s,i)=>{
-    const el=at(pieceEl(s,C),s,C,F.rows);el.dataset.step=i;
-    if(i>=st.placed){el.classList.add('ghost');if(i>=be)el.classList.add('far');
-      if(i===st.placed&&st.opened>=cb)el.classList.add(helped()?'now':'shade')}
-    fr.appendChild(el)});
-  car.appendChild(fr);
+  Motor.sync({F,placed:st.placed,C,cam,plateH,be,stage:{left:r.left,top:r.top,width:r.width,height:r.height},
+    now:!done&&st.opened>=cb?(helped()?'now':'shade'):null});
   const mb=$('#modelBox').getBoundingClientRect(),mc=Math.min(mb.width*.84/F.cols,mb.height*.8/RS);
   drawFigure(model,F,mc);
   if(cam.z>1){const b=bbox(F.steps.slice(st.placed,Math.max(st.placed+1,st.miniEnd))),bx=document.createElement('div');bx.className='bagbox';
@@ -99,7 +88,8 @@ function render(){
   if(st.opened<cb||done)return;
   if(st.miniEnd===undefined||st.placed>=st.miniEnd)newMini();
   const step=F.steps[st.placed],nextK=key(step);
-  Object.assign(targetButton.style,{left:(.4+step.x)*C+'px',top:(F.rows-step.y-step.h)*C*PL+'px',width:step.w*C+'px',height:step.h*C*PL+'px'});
+  {const k=C*z,w=step.w*k,h=step.h*PL*k,cx=L0+tx+(.4+step.x)*k+w/2,cy=T0+ty+(F.rows-step.y-step.h)*PL*k+h/2,W=Math.max(32,w),H=Math.max(32,h);
+   Object.assign(targetButton.style,{left:cx-W/2+'px',top:cy-H/2+'px',width:W+'px',height:H+'px'})}
   targetButton.classList.remove('hidden');
   if(!st.order.includes(nextK)||st.order.some(k=>!sampleOf(k))){newMini();keep()}
   tray.style.gridTemplateRows='';tray.style.gridTemplateColumns='1fr';
@@ -122,13 +112,11 @@ function render(){
 }
 function showConstructionHint(demo=false){
   const tile=tray.querySelector('.tile.next')||[...tray.querySelectorAll('.tile')].find(t=>t.dataset.k===key(fig().steps[st.placed]));
-  const target=board.querySelector(`[data-step="${st.placed}"]`);
-  for(const el of [tile,target]){
-    if(!el)continue;
-    el.classList.remove('guidedLook');void el.offsetWidth;el.classList.add('guidedLook');
-  }
-  if(!demo||!tile||!target||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const a=tile.getBoundingClientRect(),b=target.getBoundingClientRect();
+  const b=Motor.stepRect(st.placed);
+  if(tile){tile.classList.remove('guidedLook');void tile.offsetWidth;tile.classList.add('guidedLook')}
+  Motor.guide(st.placed);
+  if(!demo||!tile||!b||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const a=tile.getBoundingClientRect();
   const startX=a.x+a.width/2,startY=a.y+a.height/2;
   const destination=`translate(${b.x+b.width/2-startX}px,${b.y+b.height/2-startY}px)`;
   const hand=document.createElement('span');hand.className='guideHand';hand.textContent='👆';hand.setAttribute('aria-hidden','true');
@@ -151,24 +139,18 @@ tray.addEventListener('click',ev=>{
     t.classList.remove('nope');void t.offsetWidth;t.classList.add('nope');sPop();say('Oops! Try again.');word('Oops!','#ff8a1f');
     combo=0;buzz([30,60,30]);scoreMiss(t);keep();wrong=Math.min(wrong+1,3);const ms=[0,1500,3000,5000][wrong];
     busy=true;tray.classList.add('wait');
-    const g=board.querySelector(`[data-step="${st.placed}"]`);if(g){g.classList.remove('look');void g.offsetWidth;g.classList.add('look')}
-    wrongT=setTimeout(()=>{tray.classList.remove('wait');busy=false;if(g)g.classList.remove('look')},ms);
+    Motor.look(st.placed);
+    wrongT=setTimeout(()=>{tray.classList.remove('wait');busy=false},ms);
     return}
   wrong=0;document.querySelector('.guideHand')?.remove();buzz(12);
   fly(t,target);
 });
 function fly(t,target){
   busy=true;const F=fig(),state=st;
-  const src=t.querySelector('.pc').getBoundingClientRect(),sr=stage.getBoundingClientRect(),Z=cam.z;
-  const bl=sr.left+cam.L0+cam.tx,bt=sr.top+cam.T0+cam.ty;
-  const tl=bl+target.x*C*Z,tt=bt+(F.rows-target.y-target.h)*C*PL*Z;
-  const clone=pieceEl(target,C*Z);clone.classList.add('fly');
-  clone.style.left=tl+'px';clone.style.top=tt+'px';document.body.appendChild(clone);
+  const src=t.querySelector('.pc').getBoundingClientRect();
   t.querySelector('.pw').style.visibility='hidden';sWhoosh();
-  const s0=src.width/(target.w*C*Z),dx=src.left-tl,dy=src.top-tt,lift=Math.min(140,Math.abs(dx)*.35+60);
-  const mx=dx*.45,my=Math.min(dy,0)*.5-lift;
-  let done=false;
-  const finish=()=>{if(done)return;done=true;clone.remove();if(screen!=='game'||state!==st)return;hint=false;
+  let done=false,flight=null;
+  const finish=()=>{if(done)return;done=true;flight&&flight.stop();if(screen!=='game'||state!==st)return;hint=false;
     const placedAt=st.placed,wasBag=curBag();st.placed++;keep();sSnap();combo++;
     {const nm=EN_COL[target.c]+' '+enShape(target.k);word(cap(nm),COL[target.c][0]);say(cap(nm)+'!');
      if(st.placed<F.steps.length&&st.placed%5===0)setTimeout(()=>say(PRAISE[Math.random()*PRAISE.length|0],true),150)}
@@ -177,21 +159,17 @@ function fly(t,target){
     if(fresh){newMini();keep();sBag();say('New bag!',true)}
     render();
     if(fresh){tray.classList.remove('fresh');void tray.offsetWidth;tray.classList.add('fresh')}
-    const el=board.querySelector(`[data-step="${placedAt}"]`);
-    if(el){el.classList.add('pop');const r=el.getBoundingClientRect();sparks(r.left+r.width/2,r.bottom,COL[target.c][0],8+Math.min(combo,8))}
-    scoreHit(el);keep();
-    shakeBoard();
+    Motor.pop(placedAt);
+    const r=Motor.stepRect(placedAt);
+    if(r)Motor.sparks(r.left+r.width/2,r.bottom,COL[target.c][0],8+Math.min(combo,8));
+    scoreHit(r);keep();
+    Motor.shake();
     busy=false;
     if(st.placed===N)celebrate();
     else if(bagDone){busy=true;sBag();bagT=setTimeout(()=>{busy=false;if(screen==='game'){render();checkBag()}},700)}
   };
-  const an=clone.animate([
-    {transform:`translate(${dx}px,${dy}px) scale(${s0}) rotate(0deg)`,offset:0},
-    {transform:`translate(${mx}px,${my}px) scale(${Math.max(s0,1)*1.12}) rotate(-8deg)`,offset:.45},
-    {transform:'translate(0,-14px) scale(1.05) rotate(2deg)',offset:.82},
-    {transform:'translate(0,0) scale(1) rotate(0deg)',offset:1}],
-    {duration:620,easing:'cubic-bezier(.35,.1,.3,1)',fill:'forwards'});
-  an.onfinish=finish;setTimeout(finish,800);
+  // el motor hace volar la ficha (620 ms); si algo se traba, a los 800 ms se pone igual
+  flight=Motor.fly(target,F,src,finish);setTimeout(finish,800);
 }
 function nextIdx(){const f=fig();const g=FIGS.map((F,i)=>[F,i]).filter(([F])=>f.set?F.set===f.set:(F.custom===f.custom&&!F.set&&(F.custom||F.lvl>=f.lvl)));
   const pos=g.findIndex(([,i])=>i===figIdx);if(pos<0)return -1;
@@ -215,12 +193,9 @@ function celebrate(){
   save.stars[F.id]=(save.stars[F.id]||0)+1;delete save.prog[F.id];persist();
   $('#earn').textContent=`+${earned} 🪙`+(bonus?` (incluye +${bonus} por puntos)`:'');
   render();combo=0;
-  {const sh=document.createElement('div');sh.className='shine';board.appendChild(sh);setTimeout(()=>sh.remove(),1000);
-   const r=board.getBoundingClientRect();for(let i=0;i<5;i++)setTimeout(()=>sparks(r.left+Math.random()*r.width,r.top+Math.random()*r.height,'#ffd84d',8),i*90)}
-  setTimeout(()=>{if(screen!=='game'||st!==state)return;sFan();if(!guidedLevel())confetti();
-    if(F.anim==='launch'){const f=document.createElement('div');f.className='fx';const w=Math.min(F.cols*.35,3)*C;
-      Object.assign(f.style,{width:w+'px',height:w*1.2+'px',left:(F.cols*C-w)/2+'px',top:F.rows*PL*C-.25*C+'px'});board.querySelector('.car').appendChild(f)}
-    board.classList.add('go-'+F.anim)},400);
+  Motor.shine();
+  {const r=Motor.boardRect();if(r)for(let i=0;i<5;i++)setTimeout(()=>{if(screen==='game'&&st===state)Motor.sparks(r.left+Math.random()*r.width,r.top+Math.random()*r.height,'#ffd84d',8)},i*90)}
+  setTimeout(()=>{if(screen!=='game'||st!==state)return;sFan();if(!guidedLevel())confetti();Motor.go(F.anim)},400);
   $('#winTitle').textContent=F.emo+' ¡Lo construiste!';
   drawFigure($('#winModel'),F,Math.min(20,118/F.cols,92/(F.rows*PL)));
   $('.winDetails').open=false;updWinNext();

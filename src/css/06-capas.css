@@ -36,18 +36,8 @@
 .conf{position:fixed;top:-20px;width:12px;height:18px;border-radius:3px;z-index:70;pointer-events:none;animation:fall linear forwards}
 @keyframes hop{0%,55%,100%{transform:translateY(0)}20%{transform:translateY(-14%)}38%{transform:translateY(0)}46%{transform:translateY(-5%)}}
 @keyframes nope{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px) rotate(-5deg)}40%{transform:translateX(9px) rotate(5deg)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
-@keyframes gpulse{0%,100%{opacity:.3}50%{opacity:.75}}
-@keyframes spulse{0%,100%{opacity:.4}50%{opacity:.8}}
-@keyframes look{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-18%) scale(1.15)}}
 @keyframes pop{0%{transform:scale(1.12,.86)}60%{transform:scale(.96,1.05)}100%{transform:scale(1)}}
 @keyframes drop{from{transform:translateY(-160px);opacity:.3}to{transform:translateY(0);opacity:1}}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes drive{0%{transform:translateX(0)}12%{transform:translateX(-4%)}100%{transform:translateX(160vw)}}
-@keyframes launch{0%,20%{transform:translate(0,0)}4%,12%{transform:translate(-3px,0)}8%,16%{transform:translate(3px,0)}100%{transform:translateY(-170vh)}}
-@keyframes sail{0%{transform:translate(0,0) rotate(0)}15%{transform:translate(-2%,0) rotate(-2deg)}30%{transform:translate(0,-1%) rotate(2deg)}100%{transform:translate(160vw,0) rotate(0)}}
-@keyframes flick{from{transform:scaleY(1)}to{transform:scaleY(1.35)}}
-@keyframes jump{0%,100%{transform:translateY(0) scale(1)}12%{transform:scale(1.1,.88)}45%{transform:translateY(-28%) scale(.95,1.06)}78%{transform:translateY(0) scale(1.08,.92)}}
-@keyframes sway{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 @keyframes spinIn{from{transform:scale(0) rotate(-180deg)}to{transform:scale(1) rotate(0)}}
 @keyframes wob{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) scale(1.05)}}
