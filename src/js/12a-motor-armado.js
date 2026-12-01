@@ -139,7 +139,9 @@ const Motor=(()=>{
   function boot(){
     if(game||typeof Phaser==='undefined')return;
     dpr=Math.min(window.devicePixelRatio||1,3);
-    game=new Phaser.Game({type:Phaser.AUTO,parent:document.body,width:Math.round(innerWidth*dpr),height:Math.round(innerHeight*dpr),
+    // lienzo 2D (no WebGL): con pocas fichas casi quietas es más liviano, no se queda sin memoria de video en iPad viejos
+    // y no traba los relojes del juego (con WebGL a 3x el candado de 1,5 s tras un error se atrasaba ~0,3 s)
+    game=new Phaser.Game({type:Phaser.CANVAS,parent:document.body,width:Math.round(innerWidth*dpr),height:Math.round(innerHeight*dpr),
       transparent:true,banner:false,autoFocus:false,disableContextMenu:false,audio:{noAudio:true},
       input:{keyboard:false,mouse:false,touch:false,gamepad:false,wheel:false},
       scale:{mode:Phaser.Scale.NONE,zoom:1/dpr},render:{antialias:true,powerPreference:'low-power'},
