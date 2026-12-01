@@ -1,0 +1,68 @@
+{
+  "version": 3,
+  "titulo": "Fichitas",
+  "personaje": {
+    "id": "pio",
+    "nombre": "Pío",
+    "avatar": "assets/personaje/pio_idle.png",
+    "avatarRespaldo": "🐥",
+    "burbuja": "¡Hola! Soy Pío. ¿Jugamos?",
+    "voz": "general_bienvenida_inicio"
+  },
+  "barraSuperior": [
+    { "id": "inicio", "icono": "casa", "accion": "ir_inicio", "voz": "general_boton_inicio" },
+    { "id": "altavoz", "icono": "altavoz", "accion": "repetir_voz", "voz": "general_boton_altavoz" },
+    { "id": "padres", "icono": "familia", "accion": "abrir_padres", "requiereCompuerta": true, "voz": "general_boton_padres" }
+  ],
+  "mundos": [
+    {
+      "id": "granja",
+      "nombre": "Granja Pío Pío",
+      "icono": "ave",
+      "imagen": "assets/mundos/granja/ilustracion_portada.webp",
+      "voz": "granja_mundo_nombre",
+      "estado": "desbloqueado",
+      "totalPiezas": 9,
+      "estrellasTotal": 3,
+      "enPrimeraVersion": true,
+      "mostrarEnInicio": true,
+      "boton": { "texto": "Jugar", "icono": "jugar", "accion": "entrar_mundo" }
+    },
+    {
+      "id": "ciudad",
+      "nombre": "Ciudad",
+      "icono": "ciudad",
+      "imagen": "assets/mundos/ciudad/ilustracion_portada.webp",
+      "voz": "ciudad_mundo_nombre",
+      "estado": "bloqueado",
+      "totalPiezas": 10,
+      "estrellasTotal": 3,
+      "enPrimeraVersion": false,
+      "mostrarEnInicio": true,
+      "boton": { "texto": "Bloqueado", "icono": "bloqueado", "accion": "ninguna" }
+    },
+    {
+      "id": "selva",
+      "nombre": "Selva",
+      "icono": "arbol",
+      "imagen": "assets/mundos/selva/portada.png",
+      "voz": "selva_mundo_nombre",
+      "estado": "bloqueado",
+      "totalPiezas": 12,
+      "estrellasTotal": 3,
+      "enPrimeraVersion": false,
+      "mostrarEnInicio": false,
+      "boton": { "texto": "Bloqueado", "icono": "bloqueado", "accion": "ninguna" }
+    }
+  ],
+  "panelPadres": {
+    "titulo": "Para padres",
+    "compuerta": { "pregunta": "¿Cuánto es 7 + 5?", "respuesta": 12, "voz": "general_compuerta" },
+    "opciones": [
+      { "id": "progreso", "texto": "Progreso del niño" },
+      { "id": "ajustes", "texto": "Ajustes de audio" },
+      { "id": "privacidad", "texto": "Política de privacidad" },
+      { "id": "resena", "texto": "Dejar una reseña" }
+    ]
+  }
+}

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1280" />
+<title>Vista previa distribución B</title>
+<style>
+  :root {
+    --fondoApp: #F7F9FC;
+    --fondoTarjeta: #FFFFFF;
+    --textoPrincipal: #2D3748;
+    --textoSecundario: #718096;
+    --primario: #6B46C1;
+    --bloqueado: #E2E8F0;
+    --sombra: 0px 12px 32px rgba(0, 0, 0, 0.06);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #ddd;
+    font-family: Nunito, system-ui, sans-serif;
+    color: var(--textoPrincipal);
+  }
+  .lienzo {
+    position: relative;
+    width: 1280px;
+    height: 800px;
+    background: var(--fondoApp);
+    overflow: hidden;
+  }
+  .abs { position: absolute; }
+  .sombra { box-shadow: var(--sombra); }
+  .boton-icono {
+    width: 64px; height: 64px; border-radius: 20px;
+    background: #fff; box-shadow: var(--sombra);
+    display: grid; place-items: center; font-size: 28px;
+  }
+  .panel-fondo { background: #fff; border-radius: 32px; box-shadow: var(--sombra); }
+  .imagen {
+    background: linear-gradient(180deg, #bfe3ff 0%, #dff3d4 70%, #b8e08a 100%);
+    display: grid; place-items: center; color: #4a5568; font-size: 14px;
+  }
+  .imagen.gris { background: linear-gradient(180deg, #d9dde3, #c4c9d0); filter: grayscale(100%); }
+  .etiqueta { font-size: 13px; color: var(--textoSecundario); }
+</style>
+</head>
+<body>
+<div class="lienzo">
+
+  <!-- Barra superior -->
+  <div class="abs" style="left:40px; top:40px; width:1200px; height:64px;">
+    <div class="abs boton-icono" style="left:0; top:0;">🏠</div>
+    <div class="abs" style="left:1072px; top:0; width:128px; height:64px; display:flex; gap:16px;">
+      <div class="boton-icono">🔊</div>
+      <div class="boton-icono">👨‍👩‍👧</div>
+    </div>
+  </div>
+
+  <!-- Panel personaje -->
+  <div class="abs panel-fondo" style="left:40px; top:140px; width:380px; height:620px; display:flex; flex-direction:column; align-items:center;">
+    <div class="imagen" style="margin-top:20px; width:300px; height:350px; border-radius:24px; font-size:64px;">🐥</div>
+    <div class="sombra" style="margin-top:30px; width:340px; height:100px; background:#fff; border-radius:24px; padding:16px; display:grid; place-items:center; text-align:center; font-size:20px;">
+      ¡Hola! Soy Pío. ¿Jugamos?
+    </div>
+    <div style="margin-top:30px; width:160px; height:56px; background:#EDF2F7; color:#4A5568; border-radius:16px; display:grid; place-items:center; font-size:18px;">🔊 Repetir</div>
+  </div>
+
+  <!-- Panel mundos (lista con scroll) -->
+  <div class="abs" style="left:460px; top:140px; width:780px; height:620px; overflow:hidden;">
+    <!-- Tarjeta Granja -->
+    <div class="abs panel-fondo" style="left:0; top:0; width:780px; height:380px; overflow:hidden;">
+      <div style="position:absolute; left:0; top:0; width:780px; height:240px; background:url('assets/mundos/granja/ilustracion_portada.webp') center / cover no-repeat;"></div>
+      <div class="abs" style="left:0; top:240px; width:780px; height:140px;">
+        <div class="abs" style="left:24px; top:20px;">
+          <div style="font-size:28px; font-weight:bold;">🐔 Granja Pío Pío</div>
+          <div style="margin-top:10px; font-size:24px; letter-spacing:4px; color:var(--primario);">● ● ● ○ ○ ○ ○ ○</div>
+        </div>
+        <div class="abs" style="left:550px; top:40px; width:200px; height:64px; background:var(--primario); color:#fff; border-radius:20px; display:grid; place-items:center; font-size:24px; font-weight:bold; box-shadow:0 8px 16px rgba(107,70,193,.3);">▶ Jugar</div>
+      </div>
+    </div>
+
+    <!-- Tarjeta Ciudad (bloqueada) -->
+    <div class="abs panel-fondo" style="left:0; top:400px; width:780px; height:380px; overflow:hidden; opacity:.7;">
+      <div class="imagen gris" style="position:absolute; left:0; top:0; width:780px; height:240px; font-size:18px;">ilustración ciudad</div>
+      <div class="abs" style="left:0; top:240px; width:780px; height:140px;">
+        <div class="abs" style="left:24px; top:40px; font-size:28px; font-weight:bold; color:#A0AEC0;">🏙️ Ciudad</div>
+        <div class="abs" style="left:550px; top:40px; width:200px; height:64px; background:var(--bloqueado); color:#A0AEC0; border-radius:20px; display:grid; place-items:center; font-size:20px;">🔒 Bloqueado</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
