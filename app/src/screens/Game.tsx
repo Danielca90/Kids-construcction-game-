@@ -67,6 +67,7 @@ function GameView({ F, transfer }: { F: Figure; transfer: boolean }) {
   const guided = G.isGuidedLevel(F), N = F.steps.length, done = G.isDone(F, S), cb = G.curBag(F, S)
   const helped = hint || (!transfer && S.placed < G.HELP_STEPS)
   const view = stage.width ? computeView(F, S, stage, helped) : null
+  ;(window as unknown as { __game: unknown }).__game = { id: F.id, N: F.steps.length, placed: S.placed, score: S.score, next: G.isDone(F, S) ? null : key(F.steps[S.placed]), busy: busy.current }   // para pruebas automáticas
 
   // ---- motor: prender la escena y dibujar después de cada cambio ----
   useEffect(() => {
