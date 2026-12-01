@@ -15,6 +15,7 @@ export default function JuegoGranja({ construidas = [], onProgreso, onVolver }) 
 
   const [progreso, setProgreso] = useState({ construidas: construidas.length, total: mundo.piezas.length });
   const [mensaje, setMensaje] = useState("");
+  const [bordes, setBordes] = useState({ izq: true, der: true });
 
   useEffect(() => {
     const onP = (p) => {
@@ -23,6 +24,7 @@ export default function JuegoGranja({ construidas = [], onProgreso, onVolver }) 
     };
     EventBus.on("progreso:actualizado", onP);
     EventBus.on("pio:dice", setMensaje);
+    EventBus.on("camara:bordes", setBordes);
 
     const juego = new Phaser.Game({
       type: Phaser.AUTO,
@@ -35,6 +37,7 @@ export default function JuegoGranja({ construidas = [], onProgreso, onVolver }) 
     return () => {
       EventBus.off("progreso:actualizado", onP);
       EventBus.off("pio:dice", setMensaje);
+      EventBus.off("camara:bordes", setBordes);
       juego.destroy(true);
     };
     // Solo al montar: el estado inicial de piezas se pasa una vez.
@@ -72,6 +75,26 @@ export default function JuegoGranja({ construidas = [], onProgreso, onVolver }) 
           </button>
         </div>
       </div>
+
+      {/* Flechas para recorrer el mundo, para quien aún no domina el arrastre */}
+      {!bordes.izq && (
+        <button
+          aria-label="Ver a la izquierda"
+          onClick={() => EventBus.emit("camara:mover", -1)}
+          className="absolute left-3 top-1/2 grid h-14 w-14 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-[#6B46C1] shadow-md active:scale-95"
+        >
+          <Icono nombre="izquierda" size={32} />
+        </button>
+      )}
+      {!bordes.der && (
+        <button
+          aria-label="Ver a la derecha"
+          onClick={() => EventBus.emit("camara:mover", 1)}
+          className="absolute right-3 top-1/2 grid h-14 w-14 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-[#6B46C1] shadow-md active:scale-95"
+        >
+          <Icono nombre="derecha" size={32} />
+        </button>
+      )}
 
       {mensaje && (
         <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-2xl bg-white/95 p-3 shadow-lg md:right-auto md:max-w-sm">

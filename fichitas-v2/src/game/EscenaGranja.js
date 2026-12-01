@@ -18,7 +18,10 @@ const enGris = (rgb) => {
   return [v, v, v];
 };
 
-// Escena del mundo Granja: piezas en gris que recuperan su color al tocarlas.
+const UMBRAL_ARRASTRE = 12; // px de pantalla: menos que esto es un toque
+
+// Escena del mundo Granja. El mundo es más ancho que la pantalla: el niño lo
+// recorre deslizando, y la cámara viaja sola hasta la pieza de cada misión.
 // Guía no estricta: la misión señala una pieza, pero cualquier pieza se puede completar.
 export class EscenaGranja extends Phaser.Scene {
   constructor() {
@@ -29,20 +32,37 @@ export class EscenaGranja extends Phaser.Scene {
     this.construidas = new Set(datos?.construidas ?? []);
     this.indiceMision = 0;
     this.terminado = false;
+    this.arrastre = null;
+    this.arrastrando = false;
+    this.bordes = { izq: null, der: null };
+  }
+
+  preload() {
+    this.load.image("fondo", mundo.imagenFondo);
   }
 
   create() {
-    this.capaFondo = this.add.graphics();
-    this.piezas = new Map();
-    this.crearIndicador();
-    this.dibujar();
+    const fondo = this.add.image(0, 0, "fondo").setOrigin(0, 0).setDepth(-1);
+    this.anchoMundo = fondo.width;
+    this.altoMundo = fondo.height;
+    this.celda = this.altoMundo / 32;
 
-    this.scale.on(Phaser.Scale.Events.RESIZE, this.alCambiarTamano, this);
+    const camara = this.cameras.main;
+    camara.setBounds(0, 0, this.anchoMundo, this.altoMundo);
+    this.ajustarZoom();
+
+    this.piezas = new Map();
+    for (const p of mundo.piezas) this.piezas.set(p.id, this.crearPieza(p));
+    this.crearIndicador();
+
+    this.configurarArrastre();
+    this.scale.on(Phaser.Scale.Events.RESIZE, this.ajustarZoom, this);
     EventBus.on("voz:repetir", this.repetirInstruccion, this);
+    EventBus.on("camara:mover", this.moverCamara, this);
     const limpiar = () => {
       EventBus.off("voz:repetir", this.repetirInstruccion, this);
-      this.scale.off(Phaser.Scale.Events.RESIZE, this.alCambiarTamano, this);
-      clearTimeout(this.esperaResize);
+      EventBus.off("camara:mover", this.moverCamara, this);
+      this.scale.off(Phaser.Scale.Events.RESIZE, this.ajustarZoom, this);
     };
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, limpiar);
     this.events.once(Phaser.Scenes.Events.DESTROY, limpiar);
@@ -51,49 +71,74 @@ export class EscenaGranja extends Phaser.Scene {
     if (this.construidas.size === mundo.piezas.length) {
       this.terminado = true;
       this.indicador.setVisible(false);
+      camara.centerOn(this.anchoMundo / 2, this.altoMundo / 2);
       EventBus.emit("pio:dice", mundo.cierre.texto);
     } else {
-      this.siguienteMision();
+      this.siguienteMision(true);
     }
   }
 
-  // ---- Dibujo ----
-  dibujar() {
-    const { width: w, height: h } = this.scale.gameSize;
-    this.celda = Math.max(6, Math.min(w, h) / 34);
-    this.dibujarFondo(w, h);
-
-    for (const { contenedor } of this.piezas.values()) contenedor.destroy();
-    this.piezas.clear();
-    for (const p of mundo.piezas) this.piezas.set(p.id, this.crearPieza(p, w, h));
-
-    this.dibujarIndicador();
-    this.moverIndicador();
+  update() {
+    // Avisar a React si la cámara está en un borde, para ocultar esa flecha.
+    const vista = this.cameras.main.worldView;
+    const izq = vista.x <= 1;
+    const der = vista.right >= this.anchoMundo - 1;
+    if (izq !== this.bordes.izq || der !== this.bordes.der) {
+      this.bordes = { izq, der };
+      EventBus.emit("camara:bordes", this.bordes);
+    }
   }
 
-  dibujarFondo(w, h) {
-    const g = this.capaFondo.clear();
-    for (const f of mundo.fondo) {
-      g.fillStyle(aNum(aRgb(f.color)), 1);
-      if (f.id === "montanas") {
-        const base = (f.y + f.h) * h;
-        const n = 6;
-        const paso = w / (n - 1);
-        for (let i = 0; i < n; i++) {
-          const cx = i * paso;
-          const alto = f.h * h * (i % 2 ? 0.75 : 1);
-          g.fillTriangle(cx - paso * 0.75, base, cx, base - alto, cx + paso * 0.75, base);
-        }
-      } else {
-        g.fillRect(0, f.y * h, w, f.h * h);
+  // ---- Cámara ----
+  ajustarZoom() {
+    // El mundo llena el alto de la pantalla; a lo ancho se desliza.
+    const camara = this.cameras.main;
+    const centro = camara.midPoint.x || this.anchoMundo / 2;
+    camara.setZoom(this.scale.gameSize.height / this.altoMundo);
+    camara.centerOn(centro, this.altoMundo / 2);
+  }
+
+  configurarArrastre() {
+    const camara = this.cameras.main;
+    this.input.on("pointerdown", (p) => {
+      this.arrastre = { x: p.x, scroll: camara.scrollX };
+      this.arrastrando = false;
+    });
+    this.input.on("pointermove", (p) => {
+      if (!p.isDown || !this.arrastre) return;
+      const dx = p.x - this.arrastre.x;
+      if (!this.arrastrando && Math.abs(dx) > UMBRAL_ARRASTRE) {
+        this.arrastrando = true;
+        camara.panEffect?.reset(); // si la cámara viajaba sola, el niño manda
       }
-    }
+      if (this.arrastrando) camara.scrollX = this.arrastre.scroll - dx / camara.zoom;
+    });
+    this.input.on("pointerup", () => {
+      this.arrastre = null;
+    });
   }
 
-  crearPieza(p, w, h) {
+  moverCamara(direccion) {
+    const camara = this.cameras.main;
+    const paso = camara.worldView.width * 0.6 * direccion;
+    camara.pan(camara.midPoint.x + paso, this.altoMundo / 2, 600, "Sine.easeInOut", true);
+  }
+
+  viajarA(x, instantaneo = false) {
+    const camara = this.cameras.main;
+    if (instantaneo) camara.centerOn(x, this.altoMundo / 2);
+    else camara.pan(x, this.altoMundo / 2, 900, "Sine.easeInOut", true);
+  }
+
+  // ---- Piezas ----
+  crearPieza(p) {
     const c = this.celda;
     const ancho = Math.max(...p.forma.map((b) => b.x + b.w)) * c;
     const alto = Math.max(...p.forma.map((b) => b.y + b.h)) * c;
+
+    const sombra = this.add.graphics();
+    sombra.fillStyle(0x000000, 0.18);
+    sombra.fillEllipse(0, alto / 2 + c * 0.2, ancho * 0.9, c * 0.8);
 
     const gris = this.add.graphics();
     const color = this.add.graphics();
@@ -106,11 +151,15 @@ export class EscenaGranja extends Phaser.Scene {
     gris.setAlpha(hecha ? 0 : 1);
     color.setAlpha(hecha ? 1 : 0);
 
-    const contenedor = this.add.container(p.posicion.x * w, p.posicion.y * h, [gris, color]);
+    const x = p.posicion.x * this.anchoMundo;
+    const y = p.posicion.y * this.altoMundo;
+    const contenedor = this.add.container(x, y, [sombra, gris, color]).setDepth(y);
     // Área de toque más grande que la pieza: los niños tocan con imprecisión.
     contenedor.setSize(ancho + c * 2, alto + c * 2);
     contenedor.setInteractive({ useHandCursor: true });
-    contenedor.on("pointerdown", () => this.tocarPieza(p));
+    contenedor.on("pointerup", () => {
+      if (!this.arrastrando) this.tocarPieza(p);
+    });
 
     return { contenedor, gris, color, alto };
   }
@@ -122,21 +171,15 @@ export class EscenaGranja extends Phaser.Scene {
     const y = b.y * c - alto / 2;
     g.fillStyle(aNum(rgb), 1);
     g.fillRoundedRect(x + 1, y + 1, b.w * c - 2, b.h * c - 2, Math.min(c * 0.25, 6));
-    // Botones del ladrillo, un poco más claros.
     g.fillStyle(aNum(aclarar(rgb, 0.3)), 1);
     for (let i = 0; i < b.w; i++) g.fillCircle(x + (i + 0.5) * c, y + c * 0.32, c * 0.16);
   }
 
   // ---- Señal de la misión ----
   crearIndicador() {
-    this.indicadorG = this.add.graphics();
-    this.indicador = this.add.container(0, 0, [this.indicadorG]).setDepth(10);
-    this.tweens.add({ targets: this.indicadorG, y: -10, duration: 500, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
-  }
-
-  dibujarIndicador() {
     const c = this.celda;
-    const g = this.indicadorG.clear();
+    this.indicadorG = this.add.graphics();
+    const g = this.indicadorG;
     g.fillStyle(0x6b46c1, 1);
     g.fillTriangle(-c * 0.8, -c * 1.3, c * 0.8, -c * 1.3, 0, 0);
     g.fillStyle(0xffffff, 1);
@@ -145,6 +188,8 @@ export class EscenaGranja extends Phaser.Scene {
     g.strokeCircle(0, -c * 2.3, c * 1.2);
     g.fillStyle(0x6b46c1, 1);
     g.fillCircle(0, -c * 2.3, c * 0.45);
+    this.indicador = this.add.container(0, 0, [g]).setDepth(10000);
+    this.tweens.add({ targets: g, y: -c * 0.6, duration: 500, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
   }
 
   moverIndicador() {
@@ -152,9 +197,10 @@ export class EscenaGranja extends Phaser.Scene {
     const pieza = m && this.piezas.get(m.pieza);
     if (!pieza || this.terminado) {
       this.indicador.setVisible(false);
-      return;
+      return null;
     }
     this.indicador.setPosition(pieza.contenedor.x, pieza.contenedor.y - pieza.alto / 2 - this.celda * 0.3);
+    return pieza;
   }
 
   // ---- Juego ----
@@ -186,7 +232,7 @@ export class EscenaGranja extends Phaser.Scene {
     }
   }
 
-  siguienteMision() {
+  siguienteMision(primera = false) {
     while (
       this.indiceMision < mundo.misiones.length &&
       this.construidas.has(mundo.misiones[this.indiceMision].pieza)
@@ -197,8 +243,9 @@ export class EscenaGranja extends Phaser.Scene {
     if (!m || this.terminado) return;
     EventBus.emit("pio:dice", m.textoInstruccion);
     reproducirVoz(m.vozInstruccion);
-    this.moverIndicador();
+    const pieza = this.moverIndicador();
     this.indicador.setVisible(true);
+    if (pieza) this.viajarA(pieza.contenedor.x, primera);
   }
 
   repetirInstruccion() {
@@ -211,12 +258,14 @@ export class EscenaGranja extends Phaser.Scene {
     if (!m) return;
     reproducirVoz(m.vozInstruccion);
     EventBus.emit("pio:dice", m.textoInstruccion);
+    const pieza = this.piezas.get(m.pieza);
+    if (pieza) this.viajarA(pieza.contenedor.x); // repetir también lleva a la pieza
   }
 
   cierre() {
     this.terminado = true;
     this.indicador.setVisible(false);
-    // Fundido a negro y vuelta, como al terminar un nivel.
+    // Fundido a negro y vuelta mostrando el mundo completo con color.
     this.time.delayedCall(1400, () => {
       const camara = this.cameras.main;
       camara.fadeOut(600, 0, 0, 0);
@@ -238,12 +287,5 @@ export class EscenaGranja extends Phaser.Scene {
       construidas: this.construidas.size,
       total: mundo.piezas.length,
     });
-  }
-
-  alCambiarTamano() {
-    clearTimeout(this.esperaResize);
-    this.esperaResize = setTimeout(() => {
-      if (this.sys.isActive()) this.dibujar();
-    }, 120);
   }
 }

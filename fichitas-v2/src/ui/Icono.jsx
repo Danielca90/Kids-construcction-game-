@@ -1,4 +1,4 @@
-import { House, Volume2, Users, Play, Lock, Star, Bird, Building2, TreePine } from "lucide-react";
+import { House, Volume2, Users, Play, Lock, Star, Bird, Building2, TreePine, ChevronLeft, ChevronRight } from "lucide-react";
 
 // Mapa de nombres (guardados en los JSON) a iconos SVG de Lucide, de un solo trazo.
 const MAPA = {
@@ -11,6 +11,8 @@ const MAPA = {
   ave: Bird,
   ciudad: Building2,
   arbol: TreePine,
+  izquierda: ChevronLeft,
+  derecha: ChevronRight,
 };
 
 export default function Icono({ nombre, size = 28, className = "", relleno = false }) {
