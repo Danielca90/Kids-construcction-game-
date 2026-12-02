@@ -1,6 +1,6 @@
 import Phaser from "phaser";
 import { EventBus } from "./EventBus.js";
-import { decir, callar, hablando, repetirUltimo } from "./voz.js";
+import { decir, callar, hablando, repetirUltimo, decirIngles } from "./voz.js";
 import { guardarArmado } from "./guardado.js";
 import { texturaFicha, claveFicha, nombreFicha, PLACA } from "../armado/fichas.js";
 import * as sonido from "../armado/sonidos.js";
@@ -86,7 +86,7 @@ export class EscenaArmado extends Phaser.Scene {
 
     this.avisarEstado();
     // Primero habla Peca; si el armado empieza con un sobre cerrado, después se pide abrirlo.
-    decir(this.vocesInicio).then((ok) => ok && this.esperandoSobre() && this.decirTexto("Open the bag!"));
+    decir(this.vocesInicio).then((ok) => ok && this.esperandoSobre() && this.decirTexto("Open the bag!", true));
   }
 
   // ---- Sobres y tandas ----
@@ -392,7 +392,7 @@ export class EscenaArmado extends Phaser.Scene {
     this.pista = true;
     const espera = BLOQUEOS_MS[this.errores];
     this.bloqueadaHasta = this.time.now + espera;
-    this.decirTexto("Oops! Try again.");
+    this.decirTexto("Oops! Try again.", true);
     const x0 = ficha.x;
     this.tweens.add({ targets: ficha, x: x0 + this.px(10), duration: 60, yoyo: true, repeat: 3, onComplete: () => (ficha.x = x0) });
     this.time.delayedCall(500, () => !this.terminado && this.dibujarBandeja());
@@ -456,7 +456,7 @@ export class EscenaArmado extends Phaser.Scene {
     this.tweens.add({ targets: img, scaleX: img.scaleX * 1.12, scaleY: img.scaleY * 1.12, duration: 110, yoyo: true });
     const { x, y } = this.posicion(paso);
     this.chispas(x + (paso.w * this.d.celda) / 2, y + paso.alto * PLACA * this.d.celda, paso.color);
-    if (this.esperandoSobre()) this.decirTexto("Open the bag!");
+    if (this.esperandoSobre()) this.decirTexto("Open the bag!", true);
     this.ocupado = false;
   }
 
@@ -492,7 +492,9 @@ export class EscenaArmado extends Phaser.Scene {
   // Texto en la burbuja; en inglés también se dice en voz alta si Peca no está hablando.
   decirTexto(texto, enVozAlta = false) {
     EventBus.emit("peca:dice", { texto, hablante: "peca" });
-    if (!enVozAlta || hablando() || typeof window === "undefined" || !window.speechSynthesis) return;
+    if (!enVozAlta || hablando()) return;
+    if (decirIngles(texto)) return; // audio de ElevenLabs
+    if (typeof window === "undefined" || !window.speechSynthesis) return;
     try {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(texto);

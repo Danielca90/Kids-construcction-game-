@@ -1,0 +1,109 @@
+{
+  "mundo": "fichas",
+  "version": 1,
+  "voz": "Lulu - Adorable, Bright & Playful (ElevenLabs CPv3Zr3CQCqE4ZzuCgBP, eleven_v3)",
+  "audios": [
+    {
+      "id": "fichas_green_brick_en",
+      "idioma": "en",
+      "archivo": "fichas_green_brick_en.mp3",
+      "texto": "Green brick!"
+    },
+    {
+      "id": "fichas_red_brick_en",
+      "idioma": "en",
+      "archivo": "fichas_red_brick_en.mp3",
+      "texto": "Red brick!"
+    },
+    {
+      "id": "fichas_blue_brick_en",
+      "idioma": "en",
+      "archivo": "fichas_blue_brick_en.mp3",
+      "texto": "Blue brick!"
+    },
+    {
+      "id": "fichas_yellow_brick_en",
+      "idioma": "en",
+      "archivo": "fichas_yellow_brick_en.mp3",
+      "texto": "Yellow brick!"
+    },
+    {
+      "id": "fichas_purple_brick_en",
+      "idioma": "en",
+      "archivo": "fichas_purple_brick_en.mp3",
+      "texto": "Purple brick!"
+    },
+    {
+      "id": "fichas_lime_brick_en",
+      "idioma": "en",
+      "archivo": "fichas_lime_brick_en.mp3",
+      "texto": "Lime brick!"
+    },
+    {
+      "id": "fichas_light_blue_brick_en",
+      "idioma": "en",
+      "archivo": "fichas_light_blue_brick_en.mp3",
+      "texto": "Light blue brick!"
+    },
+    {
+      "id": "fichas_white_brick_en",
+      "idioma": "en",
+      "archivo": "fichas_white_brick_en.mp3",
+      "texto": "White brick!"
+    },
+    {
+      "id": "fichas_brown_brick_en",
+      "idioma": "en",
+      "archivo": "fichas_brown_brick_en.mp3",
+      "texto": "Brown brick!"
+    },
+    {
+      "id": "fichas_green_slope_en",
+      "idioma": "en",
+      "archivo": "fichas_green_slope_en.mp3",
+      "texto": "Green slope!"
+    },
+    {
+      "id": "fichas_red_slope_en",
+      "idioma": "en",
+      "archivo": "fichas_red_slope_en.mp3",
+      "texto": "Red slope!"
+    },
+    {
+      "id": "fichas_lime_slope_en",
+      "idioma": "en",
+      "archivo": "fichas_lime_slope_en.mp3",
+      "texto": "Lime slope!"
+    },
+    {
+      "id": "fichas_black_plate_en",
+      "idioma": "en",
+      "archivo": "fichas_black_plate_en.mp3",
+      "texto": "Black plate!"
+    },
+    {
+      "id": "fichas_gray_round_brick_en",
+      "idioma": "en",
+      "archivo": "fichas_gray_round_brick_en.mp3",
+      "texto": "Gray round brick!"
+    },
+    {
+      "id": "fichas_yellow_wheel_en",
+      "idioma": "en",
+      "archivo": "fichas_yellow_wheel_en.mp3",
+      "texto": "Yellow wheel!"
+    },
+    {
+      "id": "fichas_open_the_bag_en",
+      "idioma": "en",
+      "archivo": "fichas_open_the_bag_en.mp3",
+      "texto": "Open the bag!"
+    },
+    {
+      "id": "fichas_oops_try_again_en",
+      "idioma": "en",
+      "archivo": "fichas_oops_try_again_en.mp3",
+      "texto": "Oops! Try again."
+    }
+  ]
+}

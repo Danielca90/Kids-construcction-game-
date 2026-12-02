@@ -1,5 +1,6 @@
 import { EventBus } from "./EventBus.js";
 import audiosGranja from "../data/audios/granja.json";
+import audiosFichas from "../data/audios/fichas.json";
 
 // Sistema de voz: un solo canal de audio, frases en cola, interrupción y
 // desbloqueo para iPhone (Safari solo deja sonar audio después de un toque).
@@ -103,6 +104,24 @@ export function hablando() {
 
 export function repetirUltimo() {
   return decir(ultima);
+}
+
+// Frases cortas en inglés del armado ("Green brick!", "Open the bag!"), buscadas por su texto.
+const frasesIngles = new Map(
+  audiosFichas.audios.map((a) => [a.texto, `${import.meta.env.BASE_URL}audio/${audiosFichas.mundo}/${a.archivo}`]),
+);
+
+// Suena la frase grabada si existe y Peca no está hablando. Devuelve false si no hay audio,
+// para que quien llama use la voz del sistema.
+export function decirIngles(texto) {
+  const ruta = frasesIngles.get(texto);
+  if (!ruta || !canal) return false;
+  if (hablando()) return true;
+  canal.onended = null;
+  canal.onerror = null;
+  canal.src = ruta;
+  canal.play().catch(() => {});
+  return true;
 }
 
 // Compatibilidad: una sola frase por id.
