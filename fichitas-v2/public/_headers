@@ -1,0 +1,12 @@
+# Cabeceras para Cloudflare Pages.
+# Que los buscadores no indexen la versión de prueba.
+/*
+  X-Robots-Tag: noindex, nofollow
+
+# Archivos con huella en el nombre (los genera Vite): se guardan un año.
+/assets/index-*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Voces: un día, para que un audio regrabado se vea pronto.
+/audio/*
+  Cache-Control: public, max-age=86400
