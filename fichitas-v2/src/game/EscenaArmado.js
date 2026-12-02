@@ -58,7 +58,13 @@ export class EscenaArmado extends Phaser.Scene {
     this.sobreAbierto = this.modelo.sobres.length > 1 && this.colocadas === 0 ? -1 : this.sobreActual();
   }
 
+  // Medida en píxeles de pantalla (CSS) → píxeles del lienzo (Retina dibuja al doble).
+  px(v) {
+    return v * this.k;
+  }
+
   create() {
+    this.k = this.registry.get("dpr") ?? 1;
     this.cameras.main.setBackgroundColor("#EEF3F8");
     this.dibujar();
 
@@ -150,19 +156,19 @@ export class EscenaArmado extends Phaser.Scene {
   calcularDistribucion() {
     const W = this.scale.gameSize.width;
     const H = this.scale.gameSize.height;
-    const altoBandeja = Phaser.Math.Clamp(H * 0.24, 104, 170);
-    const ancha = W >= 700;
-    const zona = { x: 16, y: ALTO_BARRA, w: W - 32, h: H - ALTO_BARRA - altoBandeja - 24 };
-    const tamRef = ancha ? Math.min(zona.h * 0.5, W * 0.2, 210) : Math.min(104, W * 0.26);
+    const altoBandeja = Phaser.Math.Clamp(H * 0.24, this.px(104), this.px(170));
+    const ancha = W >= this.px(700);
+    const zona = { x: this.px(16), y: this.px(ALTO_BARRA), w: W - this.px(32), h: H - this.px(ALTO_BARRA) - altoBandeja - this.px(24) };
+    const tamRef = ancha ? Math.min(zona.h * 0.5, W * 0.2, this.px(210)) : Math.min(this.px(104), W * 0.26);
     const tablero = ancha
-      ? { x: zona.x, y: zona.y, w: zona.w - tamRef - 16, h: zona.h }
+      ? { x: zona.x, y: zona.y, w: zona.w - tamRef - this.px(16), h: zona.h }
       : { x: zona.x, y: zona.y + tamRef * 0.55, w: zona.w, h: zona.h - tamRef * 0.55 };
     const ref = { x: zona.x + zona.w - tamRef, y: zona.y, tam: tamRef };
-    const bandeja = { x: 16, y: H - altoBandeja - 12, w: W - 32, h: altoBandeja };
+    const bandeja = { x: this.px(16), y: H - altoBandeja - this.px(12), w: W - this.px(32), h: altoBandeja };
 
     const { columnas, filas } = this.modelo;
-    const celda = Math.min(tablero.w * 0.9 / (columnas + 0.8), (tablero.h * 0.86) / (filas * PLACA + 0.7), 96);
-    const grosorBase = Phaser.Math.Clamp(celda * 0.5, 8, 28);
+    const celda = Math.min(tablero.w * 0.9 / (columnas + 0.8), (tablero.h * 0.86) / (filas * PLACA + 0.7), this.px(96));
+    const grosorBase = Phaser.Math.Clamp(celda * 0.5, this.px(8), this.px(28));
     const altoModelo = filas * PLACA * celda;
     const arriba = tablero.y + (tablero.h - altoModelo - grosorBase) / 2;
     const izquierda = tablero.x + (tablero.w - columnas * celda) / 2;
@@ -189,10 +195,13 @@ export class EscenaArmado extends Phaser.Scene {
     const { tablero } = this.d;
     const g = this.add.graphics();
     g.fillStyle(0xffffff, 0.6);
-    g.fillRoundedRect(tablero.x, tablero.y, tablero.w, tablero.h, 24);
-    g.lineStyle(1, 0x2d3748, 0.05);
-    for (let x = tablero.x + 28; x < tablero.x + tablero.w; x += 28) g.lineBetween(x, tablero.y + 8, x, tablero.y + tablero.h - 8);
-    for (let y = tablero.y + 28; y < tablero.y + tablero.h; y += 28) g.lineBetween(tablero.x + 8, y, tablero.x + tablero.w - 8, y);
+    const r = this.px(24);
+    const paso = this.px(28);
+    const m = this.px(8);
+    g.fillRoundedRect(tablero.x, tablero.y, tablero.w, tablero.h, r);
+    g.lineStyle(this.px(1), 0x2d3748, 0.05);
+    for (let x = tablero.x + paso; x < tablero.x + tablero.w; x += paso) g.lineBetween(x, tablero.y + m, x, tablero.y + tablero.h - m);
+    for (let y = tablero.y + paso; y < tablero.y + tablero.h; y += paso) g.lineBetween(tablero.x + m, y, tablero.x + tablero.w - m, y);
   }
 
   dibujarTablero() {
@@ -203,7 +212,7 @@ export class EscenaArmado extends Phaser.Scene {
     const bx = d.izquierda - celda * 0.4;
     const bw = (this.modelo.columnas + 0.8) * celda;
     base.fillStyle(0x7fb069, 1);
-    base.fillRoundedRect(bx, d.suelo, bw, d.grosorBase, Math.min(8, d.grosorBase / 3));
+    base.fillRoundedRect(bx, d.suelo, bw, d.grosorBase, Math.min(this.px(8), d.grosorBase / 3));
     base.fillStyle(0x5e8f4c, 1);
     base.fillRect(bx, d.suelo + d.grosorBase * 0.7, bw, d.grosorBase * 0.3);
 
@@ -231,9 +240,9 @@ export class EscenaArmado extends Phaser.Scene {
     const { ref } = this.d;
     const g = this.add.graphics();
     g.fillStyle(0xffffff, 1);
-    g.fillRoundedRect(ref.x, ref.y, ref.tam, ref.tam, 18);
-    g.lineStyle(2, 0x6b46c1, 0.25);
-    g.strokeRoundedRect(ref.x, ref.y, ref.tam, ref.tam, 18);
+    g.fillRoundedRect(ref.x, ref.y, ref.tam, ref.tam, this.px(18));
+    g.lineStyle(this.px(2), 0x6b46c1, 0.25);
+    g.strokeRoundedRect(ref.x, ref.y, ref.tam, ref.tam, this.px(18));
     const { columnas, filas } = this.modelo;
     const celda = Math.min((ref.tam * 0.8) / columnas, (ref.tam * 0.8) / (filas * PLACA));
     const izquierda = ref.x + (ref.tam - columnas * celda) / 2;
@@ -253,7 +262,7 @@ export class EscenaArmado extends Phaser.Scene {
     const { bandeja } = this.d;
     const fondo = this.add.graphics();
     fondo.fillStyle(0xffffff, 0.95);
-    fondo.fillRoundedRect(bandeja.x, bandeja.y, bandeja.w, bandeja.h, 24);
+    fondo.fillRoundedRect(bandeja.x, bandeja.y, bandeja.w, bandeja.h, this.px(24));
     cont.add(fondo);
 
     if (this.esperandoSobre()) {
@@ -264,8 +273,8 @@ export class EscenaArmado extends Phaser.Scene {
 
     const orden = this.tanda.orden;
     const n = orden.length;
-    const hueco = 14;
-    const tam = Math.min(bandeja.h - 20, (bandeja.w - hueco * (n + 1)) / n, 150);
+    const hueco = this.px(14);
+    const tam = Math.min(bandeja.h - this.px(20), (bandeja.w - hueco * (n + 1)) / n, this.px(150));
     const inicioX = bandeja.x + (bandeja.w - (tam * n + hueco * (n - 1))) / 2;
     const y = bandeja.y + (bandeja.h - tam) / 2;
     const siguiente = claveFicha(this.modelo.pasos[this.colocadas]);
@@ -284,9 +293,9 @@ export class EscenaArmado extends Phaser.Scene {
       const caja = this.add.graphics();
       const marcada = this.pista && clave === siguiente;
       caja.fillStyle(marcada ? 0xf3ecff : 0xf7f9fc, 1);
-      caja.fillRoundedRect(-tam / 2, -tam / 2, tam, tam, 18);
-      caja.lineStyle(marcada ? 4 : 2, marcada ? 0x6b46c1 : 0xd7dee8, 1);
-      caja.strokeRoundedRect(-tam / 2, -tam / 2, tam, tam, 18);
+      caja.fillRoundedRect(-tam / 2, -tam / 2, tam, tam, this.px(18));
+      caja.lineStyle(this.px(marcada ? 4 : 2), marcada ? 0x6b46c1 : 0xd7dee8, 1);
+      caja.strokeRoundedRect(-tam / 2, -tam / 2, tam, tam, this.px(18));
       ficha.add(caja);
 
       if (quedan > 0) {
@@ -298,7 +307,7 @@ export class EscenaArmado extends Phaser.Scene {
         ficha.add(img);
         ficha.setData("img", img);
         if (quedan > 1 && quedan !== Infinity) {
-          const txt = this.add.text(tam / 2 - 10, -tam / 2 + 8, `×${quedan}`, {
+          const txt = this.add.text(tam / 2 - this.px(10), -tam / 2 + this.px(8), `×${quedan}`, {
             fontFamily: "system-ui, sans-serif",
             fontSize: `${Math.round(tam * 0.17)}px`,
             fontStyle: "bold",
@@ -322,12 +331,12 @@ export class EscenaArmado extends Phaser.Scene {
 
   dibujarSobre() {
     const { bandeja } = this.d;
-    const tam = Math.min(bandeja.h - 24, 130);
+    const tam = Math.min(bandeja.h - this.px(24), this.px(130));
     const sobre = this.add.container(bandeja.x + bandeja.w / 2, bandeja.y + bandeja.h / 2);
     const g = this.add.graphics();
     // Bolsita de papel con su borde dentado y el número del sobre.
     g.fillStyle(0xf6e05e, 1);
-    g.fillRoundedRect(-tam * 0.42, -tam * 0.4, tam * 0.84, tam * 0.85, 10);
+    g.fillRoundedRect(-tam * 0.42, -tam * 0.4, tam * 0.84, tam * 0.85, this.px(10));
     g.fillStyle(0xecc94b, 1);
     const dientes = [];
     for (let i = 0; i <= 8; i++) dientes.push({ x: -tam * 0.42 + (tam * 0.84 * i) / 8, y: -tam * 0.4 + (i % 2 ? -tam * 0.06 : 0) });
@@ -385,7 +394,7 @@ export class EscenaArmado extends Phaser.Scene {
     this.bloqueadaHasta = this.time.now + espera;
     this.decirTexto("Oops! Try again.");
     const x0 = ficha.x;
-    this.tweens.add({ targets: ficha, x: x0 + 10, duration: 60, yoyo: true, repeat: 3, onComplete: () => (ficha.x = x0) });
+    this.tweens.add({ targets: ficha, x: x0 + this.px(10), duration: 60, yoyo: true, repeat: 3, onComplete: () => (ficha.x = x0) });
     this.time.delayedCall(500, () => !this.terminado && this.dibujarBandeja());
     // La silueta que sigue brinca para que la mire.
     const sig = this.imagenes[this.colocadas];
@@ -405,7 +414,7 @@ export class EscenaArmado extends Phaser.Scene {
     const clon = this.add.image(desde.tx, desde.ty, t.clave).setOrigin(t.origenX, t.origenY).setScale(escalaInicial).setDepth(1000);
     origen.setVisible(false);
     const dx = hasta.x - desde.tx;
-    const elevacion = Math.min(160, Math.abs(dx) * 0.35 + 60);
+    const elevacion = Math.min(this.px(160), Math.abs(dx) * 0.35 + this.px(60));
     const medio = { x: desde.tx + dx * 0.5, y: Math.min(desde.ty, hasta.y) - elevacion };
     this.vuelo = this.tweens.addCounter({
       from: 0,
@@ -518,12 +527,12 @@ export class EscenaArmado extends Phaser.Scene {
     const { W, H } = this.d;
     for (let i = 0; i < 60; i++) {
       const p = this.add
-        .rectangle(W / 2 + (Math.random() - 0.5) * W * 0.3, H * 0.35, 8, 14, COLORES_FIESTA[i % COLORES_FIESTA.length])
+        .rectangle(W / 2 + (Math.random() - 0.5) * W * 0.3, H * 0.35, this.px(8), this.px(14), COLORES_FIESTA[i % COLORES_FIESTA.length])
         .setDepth(1000);
       this.tweens.add({
         targets: p,
         x: p.x + (Math.random() - 0.5) * W * 0.9,
-        y: H + 40,
+        y: H + this.px(40),
         angle: Math.random() * 720,
         duration: 1200 + Math.random() * 600,
         ease: "Quad.easeIn",

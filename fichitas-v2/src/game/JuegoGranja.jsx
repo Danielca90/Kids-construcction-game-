@@ -33,17 +33,32 @@ export default function JuegoGranja({ construidas = [], onProgreso, onVolver }) 
     EventBus.on("camara:bordes", setBordes);
     EventBus.on("armado:estado", setArmado);
 
+    // Pantallas Retina: el lienzo se dibuja a la densidad real (hasta 2×) y se muestra
+    // reducido con zoom, para que las fichas y el fondo se vean nítidos.
+    // Phaser 4 no lo hace solo; las escenas leen la densidad en registry "dpr".
+    const el = contenedor.current;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const medir = () => [Math.max(1, Math.round(el.clientWidth * dpr)), Math.max(1, Math.round(el.clientHeight * dpr))];
+    const [ancho, alto] = medir();
     const juego = new Phaser.Game({
       type: Phaser.AUTO,
-      parent: contenedor.current,
+      parent: el,
       backgroundColor: "#BEE3F8",
-      scale: { mode: Phaser.Scale.RESIZE, width: "100%", height: "100%" },
+      scale: { mode: Phaser.Scale.NONE, width: ancho, height: alto, zoom: 1 / dpr },
     });
+    juego.registry.set("dpr", dpr);
     juego.scene.add("granja", EscenaGranja, true, { construidas });
     juego.scene.add("armado", EscenaArmado, false);
     if (import.meta.env.DEV) window.__juego = juego; // para pruebas en el navegador
 
+    const observador = new ResizeObserver(() => {
+      const [w, h] = medir();
+      if (w !== juego.scale.width || h !== juego.scale.height) juego.scale.resize(w, h);
+    });
+    observador.observe(el);
+
     return () => {
+      observador.disconnect();
       EventBus.off("progreso:actualizado", onP);
       EventBus.off("peca:dice", setFrase);
       EventBus.off("camara:bordes", setBordes);

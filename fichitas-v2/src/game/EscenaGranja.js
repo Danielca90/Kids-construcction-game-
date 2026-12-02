@@ -136,7 +136,7 @@ export class EscenaGranja extends Phaser.Scene {
     this.input.on("pointermove", (p) => {
       if (!p.isDown || !this.arrastre) return;
       const dx = p.x - this.arrastre.x;
-      if (!this.arrastrando && Math.abs(dx) > UMBRAL_ARRASTRE) {
+      if (!this.arrastrando && Math.abs(dx) > UMBRAL_ARRASTRE * (this.registry.get("dpr") ?? 1)) {
         this.arrastrando = true;
         camara.panEffect?.reset(); // si la cámara viajaba sola, el niño manda
       }
