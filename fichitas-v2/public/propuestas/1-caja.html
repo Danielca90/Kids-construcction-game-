@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Propuesta 1 · La caja de juguetes</title>
+<style>
+  :root {
+    --madera: #c8925a;
+    --madera-osc: #8a5a32;
+    --caja: #e9573f;
+    --caja-osc: #b83d2a;
+    --texto: #3b2a1a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; font-family: "Nunito", system-ui, sans-serif; color: var(--texto); }
+  body {
+    background:
+      repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 2px, transparent 2px 38px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, transparent 1px 13px),
+      linear-gradient(180deg, #d6a06a, var(--madera));
+    touch-action: none;
+  }
+  .pantalla { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .oculta { display: none !important; }
+
+  /* ---------- INICIO: la caja ---------- */
+  .escena-caja { perspective: 1400px; display: grid; place-items: center; gap: 18px; }
+  .caja { position: relative; width: min(80vw, 640px); aspect-ratio: 16/9; }
+  .fondo-caja {
+    position: absolute; inset: 0; border-radius: 22px; background: #5b3a22;
+    box-shadow: inset 0 0 0 10px var(--caja-osc), 0 30px 50px rgba(0,0,0,.35);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 26px;
+  }
+  .bandeja {
+    border-radius: 14px; background: #3d2614; padding: 10px; position: relative; overflow: hidden;
+    box-shadow: inset 0 6px 14px rgba(0,0,0,.5); cursor: pointer;
+  }
+  .bandeja img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; display: block; }
+  .bandeja.bloqueada img { filter: grayscale(1) brightness(.7); }
+  .bandeja .etiqueta {
+    position: absolute; left: 16px; bottom: 14px; background: #fff7e8; color: var(--texto);
+    font-weight: 800; padding: 6px 12px; border-radius: 10px; font-size: clamp(14px, 2vw, 20px);
+    box-shadow: 0 3px 0 rgba(0,0,0,.2);
+  }
+  .bandeja .candado { position: absolute; inset: 0; display: grid; place-items: center; font-size: 0; }
+  .bandeja .candado svg { width: 30%; height: auto; opacity: .85; }
+  .tapa {
+    position: absolute; inset: 0; border-radius: 22px; transform-origin: top center;
+    background:
+      radial-gradient(circle at 20% 30%, rgba(255,255,255,.18), transparent 40%),
+      linear-gradient(160deg, var(--caja), var(--caja-osc));
+    box-shadow: 0 30px 50px rgba(0,0,0,.35), inset 0 -10px 0 rgba(0,0,0,.15);
+    transition: transform 1s cubic-bezier(.5,-0.2,.3,1.3);
+    display: grid; place-items: center; cursor: pointer; backface-visibility: hidden;
+  }
+  .tapa h1 {
+    margin: 0; font-size: clamp(36px, 8vw, 84px); color: #fff; letter-spacing: 1px;
+    text-shadow: 0 5px 0 var(--caja-osc), 0 10px 20px rgba(0,0,0,.25);
+  }
+  .tapa .botones { position: absolute; top: -14px; display: flex; gap: 22%; width: 60%; justify-content: center; }
+  .tapa .botones span { width: 60px; height: 22px; border-radius: 10px; background: #ff7d63; box-shadow: inset 0 -5px 0 rgba(0,0,0,.15); }
+  .caja.abierta .tapa { transform: rotateX(-105deg) translateY(-10px); pointer-events: none; }
+  .peca-tapa { position: absolute; right: -20px; top: -70px; transition: transform .6s; animation: respira 2.4s ease-in-out infinite; }
+  .caja.abierta .peca-tapa { transform: translate(40px, -10px) rotate(12deg); }
+  .pista-caja { font-weight: 800; font-size: clamp(16px, 2.4vw, 24px); color: #fff7e8; text-shadow: 0 2px 4px rgba(0,0,0,.35); }
+  @keyframes respira { 50% { transform: translateY(-6px); } }
+
+  /* Tornillo para padres: mantener presionado */
+  .tornillo {
+    position: absolute; right: 18px; bottom: 18px; width: 34px; height: 34px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ddd, #888); box-shadow: 0 2px 4px rgba(0,0,0,.4);
+  }
+  .tornillo::after { content: ""; position: absolute; left: 7px; right: 7px; top: 15px; height: 4px; background: #555; transform: rotate(-30deg); border-radius: 2px; }
+  .tornillo .anillo { position: absolute; inset: -6px; border-radius: 50%; border: 4px solid #fff7e8; clip-path: inset(0 100% 0 0); transition: clip-path 2s linear; }
+  .tornillo.presionado .anillo { clip-path: inset(0 0 0 0); }
+  .panel-padres {
+    position: absolute; inset: 0; background: rgba(0,0,0,.4); display: grid; place-items: center;
+  }
+  .panel-padres div { background: #fff7e8; padding: 28px; border-radius: 18px; max-width: 360px; font-size: 18px; }
+
+  /* ---------- MUNDO: diorama en la bandeja ---------- */
+  .marco-diorama {
+    width: 96vw; height: 74vh; border-radius: 26px; padding: 14px; background: #5b3a22;
+    box-shadow: inset 0 0 0 8px var(--madera-osc), 0 40px 60px rgba(0,0,0,.35);
+    transform: perspective(1600px) rotateX(10deg); transform-origin: bottom center;
+  }
+  .visor { width: 100%; height: 100%; overflow: hidden; border-radius: 14px; position: relative; cursor: grab; }
+  .tira { position: relative; height: 100%; background-size: 100% 100%; filter: saturate(.35); transition: filter 1.2s; }
+  .tira.con-color { filter: saturate(.75); }
+  .objeto { position: absolute; transform: translate(-50%, -50%); cursor: pointer; filter: drop-shadow(0 6px 4px rgba(0,0,0,.3)); }
+  .objeto.sugerido { animation: levita 1.4s ease-in-out infinite; }
+  .objeto.vuela { transition: transform .7s cubic-bezier(.4,-0.3,.6,1.4); transform: translate(-50%, -260%) scale(1.8) rotate(-8deg); }
+  @keyframes levita { 50% { transform: translate(-50%, -62%); } }
+  .tapita {
+    position: absolute; left: 22px; top: 18px; width: 64px; height: 44px; border-radius: 10px;
+    background: linear-gradient(160deg, var(--caja), var(--caja-osc)); box-shadow: 0 4px 0 rgba(0,0,0,.25);
+    border: 0; cursor: pointer;
+  }
+  .tapita::before { content: ""; position: absolute; left: 10px; right: 10px; top: -8px; height: 10px; border-radius: 5px; background: #ff7d63; }
+
+  /* ---------- CONSTRUIR: ladrillos derramados en la mesa ---------- */
+  .mesa { position: absolute; inset: 0; }
+  .zona-sueltos { position: absolute; inset: 0; }
+  .tablero-centro { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); }
+  .hueco { border: 3px dashed rgba(59,42,26,.55); border-radius: 6px; background: rgba(255,247,232,.35); }
+  .hueco.lleno { border-color: transparent; background: transparent; }
+  .ladrillo.suelto { cursor: grab; filter: drop-shadow(0 6px 4px rgba(0,0,0,.35)); touch-action: none; }
+  .ladrillo.arrastrando { cursor: grabbing; filter: drop-shadow(0 14px 10px rgba(0,0,0,.4)); }
+  .ladrillo.encajado { animation: encaja .25s ease-out; }
+  .ladrillo.rebote { transition: all .35s ease; }
+  @keyframes encaja { 0% { transform: scale(1.2); } 100% { transform: scale(1); } }
+  .peca-mesa { position: absolute; left: 3vw; bottom: 3vh; display: flex; align-items: flex-end; gap: 10px; z-index: 5; }
+  .burbuja {
+    background: #fff7e8; border-radius: 18px 18px 18px 4px; padding: 12px 16px; font-weight: 800; font-size: clamp(15px, 2vw, 20px);
+    max-width: 380px; box-shadow: 0 6px 14px rgba(0,0,0,.2);
+  }
+  .figura-final { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); }
+  .celebra { animation: salta .5s ease-in-out 3; }
+  @keyframes salta { 50% { transform: translate(-50%, -62%) rotate(-4deg); } }
+  .volver-esquina { position: absolute; right: 18px; top: 16px; }
+</style>
+</head>
+<body>
+
+<!-- INICIO -->
+<section id="inicio" class="pantalla">
+  <div class="escena-caja">
+    <div class="caja" id="caja">
+      <div class="fondo-caja">
+        <div class="bandeja" id="bandeja-granja">
+          <img src="/assets/mundos/granja/ilustracion_portada.webp" alt="" />
+          <span class="etiqueta">Granja Pío Pío</span>
+        </div>
+        <div class="bandeja bloqueada">
+          <img src="/assets/mundos/granja/ilustracion_portada.webp" alt="" />
+          <span class="candado"><svg viewBox="0 0 24 24" fill="none" stroke="#fff7e8" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+          <span class="etiqueta">Ciudad</span>
+        </div>
+      </div>
+      <div class="tapa" id="tapa">
+        <div class="botones"><span></span><span></span></div>
+        <h1>Fichitas</h1>
+      </div>
+      <div class="peca-tapa" id="peca-tapa"></div>
+    </div>
+    <div class="pista-caja" id="pista-caja">Toca la caja para abrirla</div>
+  </div>
+  <div class="tornillo" id="tornillo" aria-label="Para padres: mantener presionado"><span class="anillo"></span></div>
+  <div class="panel-padres oculta" id="panel-padres"><div><strong>Para padres</strong><p>Progreso, audio y privacidad. Se abre manteniendo presionado el tornillo 2 segundos: un niño pequeño no lo hace por accidente.</p><button id="cerrar-padres">Cerrar</button></div></div>
+</section>
+
+<!-- MUNDO -->
+<section id="mundo" class="pantalla oculta">
+  <div class="marco-diorama">
+    <div class="visor" id="visor"><div class="tira" id="tira"></div></div>
+  </div>
+  <button class="tapita" id="a-caja" aria-label="Volver a la caja"></button>
+  <div class="peca-mesa"><div id="peca-mundo"></div><div class="burbuja" id="burbuja-mundo"></div></div>
+</section>
+
+<!-- CONSTRUIR -->
+<section id="construir" class="pantalla oculta">
+  <div class="mesa">
+    <div class="zona-sueltos" id="sueltos"></div>
+    <div class="tablero-centro" id="tablero"></div>
+  </div>
+  <div class="peca-mesa"><div id="peca-construir"></div><div class="burbuja" id="burbuja-construir"></div></div>
+</section>
+
+<script type="module">
+  import { FONDO, PIEZAS, pecaSVG, decir, decirVarias, crearFigura, montarArmado, deslizable } from "./comun.js";
+
+  const $ = (id) => document.getElementById(id);
+  const mostrar = (id) => {
+    for (const s of document.querySelectorAll(".pantalla")) s.classList.toggle("oculta", s.id !== id);
+  };
+  const hechas = new Set();
+
+  // ---- Inicio ----
+  $("peca-tapa").innerHTML = pecaSVG(110);
+  $("tapa").addEventListener("click", () => {
+    $("caja").classList.add("abierta");
+    $("pista-caja").textContent = "Elige una bandeja";
+    decir("granja_general_nombre");
+  });
+  $("bandeja-granja").addEventListener("click", () => entrarMundo());
+
+  let presion;
+  $("tornillo").addEventListener("pointerdown", () => {
+    $("tornillo").classList.add("presionado");
+    presion = setTimeout(() => $("panel-padres").classList.remove("oculta"), 2000);
+  });
+  const soltar = () => { clearTimeout(presion); $("tornillo").classList.remove("presionado"); };
+  $("tornillo").addEventListener("pointerup", soltar);
+  $("tornillo").addEventListener("pointerleave", soltar);
+  $("cerrar-padres").addEventListener("click", () => $("panel-padres").classList.add("oculta"));
+
+  // ---- Mundo ----
+  let camara;
+  function dibujarMundo() {
+    const tira = $("tira");
+    const alto = $("visor").clientHeight;
+    tira.style.width = `${alto * FONDO.ancho / FONDO.alto}px`;
+    tira.style.backgroundImage = `url(${FONDO.src})`;
+    tira.classList.toggle("con-color", hechas.size > 0);
+    tira.innerHTML = "";
+    const celda = alto / 30;
+    for (const [id, p] of Object.entries(PIEZAS)) {
+      const o = document.createElement("div");
+      o.className = "objeto" + (id === "tractor" && !hechas.has(id) ? " sugerido" : "");
+      o.dataset.id = id;
+      Object.assign(o.style, { left: `${p.x * 100}%`, top: `${p.y * 100}%` });
+      o.append(crearFigura(p.forma, celda, { enGris: !hechas.has(id) }));
+      tira.append(o);
+    }
+    return tira;
+  }
+  function entrarMundo() {
+    mostrar("mundo");
+    $("peca-mundo").innerHTML = pecaSVG(70);
+    const tira = dibujarMundo();
+    camara ??= deslizable($("visor"), tira, {
+      alTocar: (e) => {
+        const o = e.target.closest(".objeto");
+        if (!o) return;
+        if (o.dataset.id === "tractor" && !hechas.has("tractor")) sacarDeLaCaja(o);
+        else decir("granja_general_intro_02", $("burbuja-mundo"));
+      },
+    });
+    camara.irA(PIEZAS.tractor.x * tira.clientWidth);
+    if (hechas.size === 0) decirVarias(["granja_granja_intro_01", "granja_tractor_intro"], $("burbuja-mundo"));
+    else decir("granja_general_cierre_01", $("burbuja-mundo"));
+  }
+  $("a-caja").addEventListener("click", () => mostrar("inicio"));
+
+  // La pieza sale volando de la caja hacia la mesa.
+  function sacarDeLaCaja(o) {
+    o.classList.remove("sugerido");
+    o.classList.add("vuela");
+    setTimeout(construir, 700);
+  }
+
+  // ---- Construir ----
+  function construir() {
+    mostrar("construir");
+    $("peca-construir").innerHTML = pecaSVG(80);
+    const celda = Math.min(innerHeight / 11, innerWidth / 15);
+    decir("granja_tractor_dato", $("burbuja-construir"));
+    montarArmado({
+      tablero: $("tablero"), bandeja: $("sueltos"), forma: PIEZAS.tractor.forma, celda,
+      modo: "libre", disperso: true,
+      alTerminar: () => {
+        $("tablero").innerHTML = "";
+        const fig = crearFigura(PIEZAS.tractor.forma, celda);
+        fig.classList.add("figura-final", "celebra");
+        $("construir").querySelector(".mesa").append(fig);
+        decir("granja_tractor_cierre_02", $("burbuja-construir")).then(() => {
+          fig.remove();
+          hechas.add("tractor");
+          entrarMundo();
+        });
+      },
+    });
+  }
+</script>
+</body>
+</html>

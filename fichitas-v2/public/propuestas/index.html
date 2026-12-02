@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Propuestas de interfaz</title>
+<style>
+  :root { --fondo: #f7f9fc; --texto: #2d3748; --suave: #718096; --primario: #6b46c1; --tarjeta: #fff; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --fondo: #1a202c; --texto: #edf2f7; --suave: #a0aec0; --tarjeta: #2d3748; }
+  }
+  :root[data-theme="dark"] { --fondo: #1a202c; --texto: #edf2f7; --suave: #a0aec0; --tarjeta: #2d3748; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font-family: "Nunito", system-ui, sans-serif; padding: 32px 16px; }
+  main { max-width: 1100px; margin: 0 auto; }
+  h1 { margin: 0 0 6px; font-size: clamp(26px, 4vw, 40px); }
+  .intro { color: var(--suave); margin: 0 0 28px; font-size: 17px; max-width: 760px; line-height: 1.5; }
+  .grilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+  a.tarjeta { display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: inherit; background: var(--tarjeta); border-radius: 22px; padding: 22px; box-shadow: 0 10px 30px rgba(0,0,0,.08); transition: transform .15s; }
+  a.tarjeta:hover { transform: translateY(-3px); }
+  .num { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 20px; }
+  h2 { margin: 0; font-size: 22px; }
+  .idea { margin: 0; font-weight: 800; color: var(--primario); }
+  ul { margin: 0; padding-left: 18px; color: var(--suave); line-height: 1.5; }
+  .riesgo { margin: 0; font-size: 14px; color: var(--suave); border-top: 1px solid rgba(128,128,128,.25); padding-top: 10px; }
+  .ir { margin-top: auto; font-weight: 900; color: var(--primario); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Fichitas: tres interfaces fuera de lo común</h1>
+  <p class="intro">Cada propuesta recorre el mismo camino: inicio, mundo de la Granja y armado del tractor. Usan el fondo, la portada y los audios reales. Son prototipos para comparar sensaciones, no la app final.</p>
+  <div class="grilla">
+    <a class="tarjeta" href="1-caja.html">
+      <span class="num" style="background:#e9573f">1</span>
+      <h2>La caja de juguetes</h2>
+      <p class="idea">Todo es un objeto físico sobre una mesa. Cero botones de pantalla.</p>
+      <ul>
+        <li>Inicio: una caja que se abre; cada mundo es una bandeja.</li>
+        <li>Mundo: un diorama dentro de la bandeja, que se arrastra.</li>
+        <li>Construir: la pieza salta de la caja y sus ladrillos quedan derramados en la mesa.</li>
+        <li>Padres: mantener presionado un tornillo 2 segundos.</li>
+      </ul>
+      <p class="riesgo">Riesgo: sin botones visibles, salir del mundo depende de que el niño descubra la tapita.</p>
+      <span class="ir">Probar →</span>
+    </a>
+    <a class="tarjeta" href="2-peca.html">
+      <span class="num" style="background:#ff7f6e">2</span>
+      <h2>Peca es la interfaz</h2>
+      <p class="idea">No hay menús: el personaje es el control.</p>
+      <ul>
+        <li>Inicio: los mundos flotan como burbujas alrededor de Peca, y su ojo sigue el dedo.</li>
+        <li>Mundo: tocas el suelo y Peca camina; su ojo mira hacia la pieza sugerida.</li>
+        <li>Sin barra de progreso: el paisaje recupera saturación.</li>
+        <li>Construir: Peca entrega los ladrillos de uno en uno y el hueco brilla.</li>
+      </ul>
+      <p class="riesgo">Riesgo: el modo guiado es más fácil para niños de 4, pero deja menos decisión al niño.</p>
+      <span class="ir">Probar →</span>
+    </a>
+    <a class="tarjeta" href="3-libro.html">
+      <span class="num" style="background:#6b46c1">3</span>
+      <h2>El libro que se despliega</h2>
+      <p class="idea">Un libro pop-up: se pasan páginas en vez de deslizar.</p>
+      <ul>
+        <li>Inicio: libro cerrado con Peca de marcapáginas; los mundos son pestañas.</li>
+        <li>Mundo: el paisaje se reparte en páginas; las figuras se levantan al abrirlas.</li>
+        <li>Construir: página de plantilla con huecos y ladrillos como pegatinas.</li>
+        <li>Progreso: cintas de colores en el borde del libro.</li>
+      </ul>
+      <p class="riesgo">Riesgo: pasar páginas corta el mundo en partes y se pierde la sensación de mundo abierto.</p>
+      <span class="ir">Probar →</span>
+    </a>
+  </div>
+</main>
+</body>
+</html>

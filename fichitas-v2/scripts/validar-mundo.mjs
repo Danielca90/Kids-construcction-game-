@@ -1,32 +1,36 @@
-// Valida el JSON de un mundo. Uso: node scripts/validar-mundo.mjs [ruta.json]
+// Valida el JSON de un mundo y sus audios. Uso: node scripts/validar-mundo.mjs [mundo]
 // Sale con código 1 si encuentra errores.
 import { readFileSync, existsSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const ruta = resolve(process.argv[2] ?? resolve(raiz, "src/data/mundos/granja.json"));
-const mundo = JSON.parse(readFileSync(ruta, "utf8"));
+const idMundo = process.argv[2] ?? "granja";
+const rutaMundo = idMundo.endsWith(".json") ? resolve(idMundo) : resolve(raiz, `src/data/mundos/${idMundo}.json`);
+const mundo = JSON.parse(readFileSync(rutaMundo, "utf8"));
 const inicio = JSON.parse(readFileSync(resolve(raiz, "src/data/inicio.json"), "utf8"));
 
 const errores = [];
 const avisos = [];
 const HEX = /^#[0-9A-Fa-f]{6}$/;
-const VOZ = new RegExp(`^${mundo.id}_[a-z]+_[a-z]+$`);
 
-// Ids únicos entre fondo y piezas
-const ids = [...(mundo.fondo ?? []), ...(mundo.piezas ?? [])].map((e) => e.id);
+// ---- Piezas ----
+const ids = mundo.piezas.map((p) => p.id);
 const repetidos = ids.filter((id, i) => ids.indexOf(id) !== i);
-if (repetidos.length) errores.push(`ids repetidos: ${[...new Set(repetidos)].join(", ")}`);
+if (repetidos.length) errores.push(`ids de pieza repetidos: ${[...new Set(repetidos)].join(", ")}`);
+const piezasIds = new Set(ids);
 
-// Total de piezas coincide con inicio.json
 const enInicio = inicio.mundos.find((m) => m.id === mundo.id);
 if (!enInicio) errores.push(`el mundo "${mundo.id}" no está en inicio.json`);
 else if (enInicio.totalPiezas !== mundo.piezas.length)
   errores.push(`inicio.json dice ${enInicio.totalPiezas} piezas y el mundo tiene ${mundo.piezas.length}`);
 
-// Piezas
-const vocesUsadas = [];
+const vocesUsadas = new Set();
+const usar = (voz, donde) => {
+  if (!voz) errores.push(`${donde}: falta un id de voz`);
+  else vocesUsadas.add(voz);
+};
+
 for (const p of mundo.piezas) {
   const donde = `pieza "${p.id}"`;
   if (!p.nombre?.es || !p.nombre?.en) errores.push(`${donde}: falta nombre en es o en`);
@@ -37,40 +41,43 @@ for (const p of mundo.piezas) {
     if (!HEX.test(b.color)) errores.push(`${donde}: color inválido "${b.color}"`);
     if (!(b.w > 0 && b.h > 0)) errores.push(`${donde}: ladrillo con tamaño inválido`);
   }
-  for (const v of [p.sonido, p.voces?.nombre, p.voces?.dato]) {
-    if (!v) errores.push(`${donde}: falta un id de voz o sonido`);
-    else if (!VOZ.test(v)) errores.push(`${donde}: id de voz "${v}" no sigue ${mundo.id}_[pieza]_[tipo]`);
-    else vocesUsadas.push(v);
-  }
+  for (const momento of ["inicio", "celebracion", "continuacion"]) usar(p.voces?.[momento], `${donde} (${momento})`);
+  for (const extra of ["nombre", "pista"]) if (p.voces?.[extra]) usar(p.voces[extra], `${donde} (${extra})`);
+  if (p.siguiente !== null && !piezasIds.has(p.siguiente))
+    errores.push(`${donde}: "siguiente" apunta a "${p.siguiente}", que no existe`);
+  if (p.escenaAlTerminar && !mundo.escenas?.[p.escenaAlTerminar])
+    errores.push(`${donde}: la escena "${p.escenaAlTerminar}" no existe`);
 }
 
-// Misiones
-const piezasIds = new Set(mundo.piezas.map((p) => p.id));
-const misionIds = mundo.misiones.map((m) => m.id);
-if (new Set(misionIds).size !== misionIds.length) errores.push("ids de misión repetidos");
-const objetivos = mundo.misiones.map((m) => m.pieza);
-if (new Set(objetivos).size !== objetivos.length) errores.push("dos misiones apuntan a la misma pieza");
-for (const m of mundo.misiones) {
-  if (!piezasIds.has(m.pieza)) errores.push(`misión "${m.id}": la pieza "${m.pieza}" no existe`);
-  if (!m.textoInstruccion || !m.textoExito) errores.push(`misión "${m.id}": faltan textos de Pío`);
-  for (const v of [m.vozInstruccion, m.vozExito]) {
-    if (!VOZ.test(v ?? "")) errores.push(`misión "${m.id}": id de voz "${v}" no sigue el patrón`);
-    else vocesUsadas.push(v);
-  }
-}
+// ---- Orden por defecto ----
+const orden = mundo.orden ?? [];
+if (orden.length !== piezasIds.size || orden.some((id) => !piezasIds.has(id)) || new Set(orden).size !== orden.length)
+  errores.push("el orden debe incluir cada pieza exactamente una vez");
 
-if (!mundo.cierre?.texto || !mundo.cierre?.vozFinal) errores.push("falta el texto o la voz de cierre");
+// ---- Escenas ----
+const escenas = mundo.escenas ?? {};
+if (!piezasIds.has(escenas.primeraSugerencia)) errores.push("escenas.primeraSugerencia no es una pieza");
+const recorrer = (valor, donde) => {
+  if (Array.isArray(valor)) valor.forEach((item, i) => usar(item?.voz, `${donde}[${i}]`));
+  else if (valor && typeof valor === "object") for (const [k, v] of Object.entries(valor)) recorrer(v, `${donde}.${k}`);
+};
+for (const [nombre, valor] of Object.entries(escenas)) if (nombre !== "primeraSugerencia") recorrer(valor, `escena "${nombre}"`);
+for (const nombre of ["primeraVisita", "regreso", "eleccion", "final", "salir", "despedida"])
+  if (!escenas[nombre]) errores.push(`falta la escena "${nombre}"`);
 
-// Audios: solo si ya existe el manifiesto
-const manifiesto = resolve(raiz, `public/audio/${mundo.id}/audios.json`);
-if (existsSync(manifiesto)) {
-  const audios = JSON.parse(readFileSync(manifiesto, "utf8")).audios ?? [];
-  const disponibles = new Set(audios.map((a) => a.id));
-  for (const v of vocesUsadas)
-    for (const idioma of ["es", "en"])
-      if (!disponibles.has(`${v}_${idioma}`)) avisos.push(`falta audio ${v}_${idioma}`);
+// ---- Audios ----
+const rutaManifiesto = resolve(raiz, `src/data/audios/${mundo.id}.json`);
+if (!existsSync(rutaManifiesto)) {
+  errores.push(`no existe el manifiesto de audios src/data/audios/${mundo.id}.json`);
 } else {
-  avisos.push(`no hay manifiesto de audios todavía (${manifiesto.replace(raiz + "/", "")}); no se revisan audios`);
+  const audios = JSON.parse(readFileSync(rutaManifiesto, "utf8")).audios ?? [];
+  const porId = new Map(audios.map((a) => [a.id, a]));
+  for (const v of vocesUsadas)
+    for (const idioma of ["es", "en"]) if (!porId.has(`${v}_${idioma}`)) errores.push(`falta el audio ${v}_${idioma}`);
+  for (const a of audios)
+    if (!existsSync(resolve(raiz, `public/audio/${mundo.id}/${a.archivo}`))) errores.push(`falta el archivo ${a.archivo}`);
+  const sinUso = [...new Set(audios.map((a) => a.id.replace(/_(es|en)$/, "")))].filter((v) => !vocesUsadas.has(v));
+  if (sinUso.length) avisos.push(`audios sin usar todavía: ${sinUso.join(", ")}`);
 }
 
 for (const a of avisos) console.log(`aviso: ${a}`);
@@ -79,4 +86,4 @@ if (errores.length) {
   console.error(`\n${errores.length} error(es) en ${mundo.id}`);
   process.exit(1);
 }
-console.log(`ok: ${mundo.id} válido (${mundo.piezas.length} piezas, ${mundo.misiones.length} misiones)`);
+console.log(`ok: ${mundo.id} válido (${mundo.piezas.length} piezas, ${vocesUsadas.size} voces, todas con audio es/en)`);

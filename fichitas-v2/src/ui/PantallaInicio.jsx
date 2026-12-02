@@ -1,6 +1,7 @@
 import inicio from "../data/inicio.json";
 import Icono from "./Icono.jsx";
 import TarjetaMundo from "./TarjetaMundo.jsx";
+import { AvatarPeca } from "./Avatares.jsx";
 
 // Distribución del boceto: panel izquierdo fijo con el personaje y panel derecho
 // con el mundo activo y un espacio para mundos futuros. En vertical se apilan.
@@ -30,9 +31,9 @@ export default function PantallaInicio({ progreso, onAccion }) {
       <div className="flex min-h-0 flex-1 flex-col gap-3 md:flex-row">
         {/* Panel izquierdo: personaje fijo */}
         <aside className="flex flex-col items-center justify-center gap-4 rounded-2xl bg-[#fff0e8] p-4 md:w-2/5">
-          <div className="grid h-32 w-32 place-items-center rounded-full bg-white text-6xl shadow-md">
-            {/* Ilustración del personaje pendiente: se reemplaza por inicio.personaje.avatar */}
-            {inicio.personaje.avatarRespaldo}
+          <div className="grid h-32 w-32 place-items-center rounded-full bg-white shadow-md">
+            {/* Avatar provisional en SVG hasta tener la ilustración de Peca */}
+            <AvatarPeca size={88} />
           </div>
           <div className="max-w-xs rounded-2xl bg-white p-4 text-center text-lg text-[#2D3748] shadow-md">
             {inicio.personaje.burbuja}

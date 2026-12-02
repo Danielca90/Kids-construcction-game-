@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 import mundo from "../data/mundos/granja.json";
 import { EventBus } from "./EventBus.js";
-import { reproducirVoz } from "./voz.js";
+import { decir, repetirUltimo } from "./voz.js";
 
 // ---- Colores ----
 const aRgb = (hex) => {
@@ -20,9 +20,14 @@ const enGris = (rgb) => {
 
 const UMBRAL_ARRASTRE = 12; // px de pantalla: menos que esto es un toque
 
+// Alto de cada ilustración como fracción del alto del mundo (escala aproximada del paisaje).
+const ALTURAS = { granja: 0.34, arbol: 0.32, tractor: 0.22, vaca: 0.22, cerditos: 0.17, gallina: 0.17, pajaro: 0.15, sol: 0.2, luna: 0.2 };
+const piezaPorId = new Map(mundo.piezas.map((p) => [p.id, p]));
+
 // Escena del mundo Granja. El mundo es más ancho que la pantalla: el niño lo
-// recorre deslizando, y la cámara viaja sola hasta la pieza de cada misión.
-// Guía no estricta: la misión señala una pieza, pero cualquier pieza se puede completar.
+// recorre deslizando. Peca narra según el guion: cada pieza terminada deja una
+// pista (continuación) hacia otra, y la mano señala esa pieza sugerida.
+// Guía no estricta: el niño puede elegir cualquier pieza en cualquier orden.
 export class EscenaGranja extends Phaser.Scene {
   constructor() {
     super("granja");
@@ -30,7 +35,7 @@ export class EscenaGranja extends Phaser.Scene {
 
   init(datos) {
     this.construidas = new Set(datos?.construidas ?? []);
-    this.indiceMision = 0;
+    this.sugerida = null;
     this.terminado = false;
     this.arrastre = null;
     this.arrastrando = false;
@@ -39,6 +44,11 @@ export class EscenaGranja extends Phaser.Scene {
 
   preload() {
     this.load.image("fondo", mundo.imagenFondo);
+    // Ilustración de cada pieza, a color y en gris (si falta, se dibuja con ladrillos).
+    for (const p of mundo.piezas) {
+      this.load.image(`${p.id}_color`, `assets/mundos/granja/objetos/${p.id}.webp`);
+      this.load.image(`${p.id}_gris`, `assets/mundos/granja/objetos/${p.id}_gris.webp`);
+    }
   }
 
   create() {
@@ -47,13 +57,13 @@ export class EscenaGranja extends Phaser.Scene {
     this.altoMundo = fondo.height;
     this.celda = this.altoMundo / 32;
 
-    const camara = this.cameras.main;
-    camara.setBounds(0, 0, this.anchoMundo, this.altoMundo);
+    this.cameras.main.setBounds(0, 0, this.anchoMundo, this.altoMundo);
     this.ajustarZoom();
 
     this.piezas = new Map();
     for (const p of mundo.piezas) this.piezas.set(p.id, this.crearPieza(p));
     this.crearIndicador();
+    this.indicador.setVisible(false);
 
     this.configurarArrastre();
     this.scale.on(Phaser.Scale.Events.RESIZE, this.ajustarZoom, this);
@@ -68,14 +78,28 @@ export class EscenaGranja extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.DESTROY, limpiar);
 
     this.emitirProgreso();
+    this.comenzar();
+  }
+
+  // Primera visita, regreso a medias o mundo ya completo.
+  comenzar() {
+    const { escenas } = mundo;
     if (this.construidas.size === mundo.piezas.length) {
       this.terminado = true;
-      this.indicador.setVisible(false);
-      camara.centerOn(this.anchoMundo / 2, this.altoMundo / 2);
-      EventBus.emit("pio:dice", mundo.cierre.texto);
-    } else {
-      this.siguienteMision(true);
+      this.viajarA(this.anchoMundo / 2, true);
+      decir(escenas.regreso);
+      return;
     }
+    if (this.construidas.size === 0) {
+      const primera = piezaPorId.get(escenas.primeraSugerencia);
+      this.sugerida = primera.id;
+      this.viajarA(this.posicionX(primera.id), true);
+      decir([...escenas.primeraVisita, { voz: primera.voces.inicio }]).then((ok) => ok && this.mostrarSugerencia());
+      return;
+    }
+    this.sugerida = this.siguienteLibre();
+    this.viajarA(this.posicionX(this.sugerida), true);
+    decir(escenas.regreso).then((ok) => ok && this.mostrarSugerencia());
   }
 
   update() {
@@ -130,22 +154,40 @@ export class EscenaGranja extends Phaser.Scene {
     else camara.pan(x, this.altoMundo / 2, 900, "Sine.easeInOut", true);
   }
 
+  posicionX(id) {
+    return piezaPorId.get(id).posicion.x * this.anchoMundo;
+  }
+
   // ---- Piezas ----
   crearPieza(p) {
     const c = this.celda;
-    const ancho = Math.max(...p.forma.map((b) => b.x + b.w)) * c;
-    const alto = Math.max(...p.forma.map((b) => b.y + b.h)) * c;
+    const conImagen = this.textures.exists(`${p.id}_color`) && this.textures.exists(`${p.id}_gris`);
+    let gris;
+    let color;
+    let ancho;
+    let alto;
+
+    if (conImagen) {
+      // Alto en pantalla como fracción del alto del mundo, según la pieza.
+      alto = (ALTURAS[p.id] ?? 0.2) * this.altoMundo;
+      color = this.add.image(0, 0, `${p.id}_color`);
+      ancho = (color.width / color.height) * alto;
+      color.setDisplaySize(ancho, alto);
+      gris = this.add.image(0, 0, `${p.id}_gris`).setDisplaySize(ancho, alto);
+    } else {
+      ancho = Math.max(...p.forma.map((b) => b.x + b.w)) * c;
+      alto = Math.max(...p.forma.map((b) => b.y + b.h)) * c;
+      gris = this.add.graphics();
+      color = this.add.graphics();
+      for (const b of p.forma) {
+        this.dibujarLadrillo(gris, b, ancho, alto, true);
+        this.dibujarLadrillo(color, b, ancho, alto, false);
+      }
+    }
 
     const sombra = this.add.graphics();
-    sombra.fillStyle(0x000000, 0.18);
-    sombra.fillEllipse(0, alto / 2 + c * 0.2, ancho * 0.9, c * 0.8);
-
-    const gris = this.add.graphics();
-    const color = this.add.graphics();
-    for (const b of p.forma) {
-      this.dibujarLadrillo(gris, b, ancho, alto, true);
-      this.dibujarLadrillo(color, b, ancho, alto, false);
-    }
+    sombra.fillStyle(0x000000, p.id === "sol" || p.id === "luna" || p.id === "pajaro" ? 0 : 0.18);
+    sombra.fillEllipse(0, alto / 2 - c * 0.2, ancho * 0.8, c * 0.9);
 
     const hecha = this.construidas.has(p.id);
     gris.setAlpha(hecha ? 0 : 1);
@@ -175,7 +217,7 @@ export class EscenaGranja extends Phaser.Scene {
     for (let i = 0; i < b.w; i++) g.fillCircle(x + (i + 0.5) * c, y + c * 0.32, c * 0.16);
   }
 
-  // ---- Señal de la misión ----
+  // ---- Señal de la pieza sugerida ----
   crearIndicador() {
     const c = this.celda;
     this.indicadorG = this.add.graphics();
@@ -192,88 +234,92 @@ export class EscenaGranja extends Phaser.Scene {
     this.tweens.add({ targets: g, y: -c * 0.6, duration: 500, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
   }
 
-  moverIndicador() {
-    const m = mundo.misiones[this.indiceMision];
-    const pieza = m && this.piezas.get(m.pieza);
-    if (!pieza || this.terminado) {
-      this.indicador.setVisible(false);
-      return null;
-    }
+  siguienteLibre() {
+    return mundo.orden.find((id) => !this.construidas.has(id)) ?? null;
+  }
+
+  // La pista de la pieza terminada, o la siguiente libre si ya está hecha.
+  proximaDespuesDe(p) {
+    if (p.siguiente && !this.construidas.has(p.siguiente)) return p.siguiente;
+    return this.siguienteLibre();
+  }
+
+  mostrarSugerencia() {
+    if (this.terminado) return;
+    if (!this.sugerida || this.construidas.has(this.sugerida)) this.sugerida = this.siguienteLibre();
+    const pieza = this.sugerida && this.piezas.get(this.sugerida);
+    if (!pieza) return;
     this.indicador.setPosition(pieza.contenedor.x, pieza.contenedor.y - pieza.alto / 2 - this.celda * 0.3);
-    return pieza;
+    this.indicador.setVisible(true);
+    this.viajarA(pieza.contenedor.x);
   }
 
   // ---- Juego ----
   tocarPieza(p) {
     const pieza = this.piezas.get(p.id);
     this.saltito(pieza.contenedor);
-    reproducirVoz(p.voces.nombre);
 
-    if (this.construidas.has(p.id)) return; // ya tiene color: solo dice su nombre
+    if (this.construidas.has(p.id)) {
+      // Ya tiene color: repite su palabra o su sonido, si tiene.
+      const v = p.voces.nombre ?? null;
+      if (v) decir([{ voz: v }]).then((ok) => ok && this.mostrarSugerencia());
+      return;
+    }
 
+    // Provisional hasta el modo construir: tocar la pieza la completa.
+    const eraSugerida = p.id === this.sugerida;
+    const previas = eraSugerida ? [] : mundo.escenas.eleccion; // "¡Vamos allá!": Peca sigue su elección
     this.construidas.add(p.id);
-    reproducirVoz(p.sonido);
     this.tweens.add({ targets: pieza.color, alpha: 1, duration: 500 });
     this.tweens.add({ targets: pieza.gris, alpha: 0, duration: 500 });
+    this.indicador.setVisible(false);
     this.emitirProgreso();
-
-    const mision = mundo.misiones[this.indiceMision];
-    const eraObjetivo = mision?.pieza === p.id;
-    if (eraObjetivo) {
-      reproducirVoz(mision.vozExito);
-      EventBus.emit("pio:dice", mision.textoExito);
-      this.indicador.setVisible(false);
-    }
+    this.sugerida = this.proximaDespuesDe(p);
 
     if (this.construidas.size === mundo.piezas.length) {
-      this.cierre();
-    } else if (eraObjetivo) {
-      this.time.delayedCall(1800, () => this.siguienteMision());
+      this.cierreFinal(p, previas);
+      return;
     }
-  }
 
-  siguienteMision(primera = false) {
-    while (
-      this.indiceMision < mundo.misiones.length &&
-      this.construidas.has(mundo.misiones[this.indiceMision].pieza)
-    ) {
-      this.indiceMision++;
+    const escena = p.escenaAlTerminar && mundo.escenas[p.escenaAlTerminar];
+    if (escena) {
+      decir([...previas, ...escena.celebracion]).then((ok) => {
+        if (!ok) return;
+        this.fundido(() => decir(escena.despuesDelFundido).then((ok2) => ok2 && this.mostrarSugerencia()));
+      });
+      return;
     }
-    const m = mundo.misiones[this.indiceMision];
-    if (!m || this.terminado) return;
-    EventBus.emit("pio:dice", m.textoInstruccion);
-    reproducirVoz(m.vozInstruccion);
-    const pieza = this.moverIndicador();
-    this.indicador.setVisible(true);
-    if (pieza) this.viajarA(pieza.contenedor.x, primera);
+
+    decir([...previas, { voz: p.voces.celebracion }, { voz: p.voces.continuacion }]).then(
+      (ok) => ok && this.mostrarSugerencia(),
+    );
   }
 
   repetirInstruccion() {
-    if (this.terminado) {
-      reproducirVoz(mundo.cierre.vozFinal);
-      EventBus.emit("pio:dice", mundo.cierre.texto);
-      return;
-    }
-    const m = mundo.misiones[this.indiceMision];
-    if (!m) return;
-    reproducirVoz(m.vozInstruccion);
-    EventBus.emit("pio:dice", m.textoInstruccion);
-    const pieza = this.piezas.get(m.pieza);
-    if (pieza) this.viajarA(pieza.contenedor.x); // repetir también lleva a la pieza
+    repetirUltimo();
+    if (!this.terminado && this.sugerida) this.viajarA(this.posicionX(this.sugerida));
   }
 
-  cierre() {
+  // Escena 6: vuelve Romeo con el sombrero vacío. No se interrumpe con toques.
+  cierreFinal(p, previas) {
     this.terminado = true;
     this.indicador.setVisible(false);
-    // Fundido a negro y vuelta mostrando el mundo completo con color.
-    this.time.delayedCall(1400, () => {
-      const camara = this.cameras.main;
-      camara.fadeOut(600, 0, 0, 0);
-      camara.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-        camara.fadeIn(600, 0, 0, 0);
-        reproducirVoz(mundo.cierre.vozFinal);
-        EventBus.emit("pio:dice", mundo.cierre.texto);
+    decir([...previas, { voz: p.voces.celebracion }]).then((ok) => {
+      if (!ok) return;
+      this.fundido(() => {
+        this.viajarA(this.anchoMundo / 2);
+        decir(mundo.escenas.final, { proteger: true });
       });
+    });
+  }
+
+  // Fundido a negro y vuelta (luego será un círculo que se cierra, como en el guion).
+  fundido(alVolver) {
+    const camara = this.cameras.main;
+    camara.fadeOut(600, 0, 0, 0);
+    camara.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      camara.fadeIn(600, 0, 0, 0);
+      alVolver();
     });
   }
 

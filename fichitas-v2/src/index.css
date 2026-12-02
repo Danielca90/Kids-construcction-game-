@@ -1,8 +1,22 @@
 @import "tailwindcss";
 
+/* Tema "estilo GPT": crema cálido, acento naranja, tipografía redonda y gruesa. */
+@theme {
+  --color-crema: #f7f2eb;
+  --color-crema-2: #fbf8f4;
+  --color-linea: #ece4d9;
+  --color-tinta: #2b2622;
+  --color-tinta-suave: #6f665d;
+  --color-naranja: #f2643a;
+  --color-naranja-suave: #fde3d3;
+  --color-verde: #7cb342;
+  --color-verde-suave: #edf2e2;
+  --font-fichitas: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
 :root {
-  --papel: #F7F9FC;
-  --texto: #3b3550;
+  --papel: #f7f2eb;
+  --texto: #2b2622;
 }
 
 html,
@@ -15,6 +29,7 @@ body,
 body {
   background: var(--papel);
   color: var(--texto);
-  font-family: system-ui, sans-serif;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
   overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
 }

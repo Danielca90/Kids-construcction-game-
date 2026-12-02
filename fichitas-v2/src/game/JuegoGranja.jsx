@@ -2,19 +2,22 @@ import { useEffect, useRef, useState } from "react";
 import Phaser from "phaser";
 import { EscenaGranja } from "./EscenaGranja.js";
 import { EventBus } from "./EventBus.js";
+import { callar, decir } from "./voz.js";
 import Icono from "../ui/Icono.jsx";
-import inicio from "../data/inicio.json";
+import { AvatarPeca, AvatarRomeo } from "../ui/Avatares.jsx";
 import mundo from "../data/mundos/granja.json";
 
+const NOMBRES = { peca: "Peca", romeo: "Romeo" };
+
 // Pantalla de juego: el mundo en Phaser a pantalla completa y, encima, la capa de
-// React con la barra (volver, progreso, repetir) y la burbuja de Pío.
+// React con la barra (volver, progreso, repetir), flechas y la burbuja de quien habla.
 export default function JuegoGranja({ construidas = [], onProgreso, onVolver }) {
   const contenedor = useRef(null);
   const alProgresar = useRef(onProgreso);
   alProgresar.current = onProgreso;
 
   const [progreso, setProgreso] = useState({ construidas: construidas.length, total: mundo.piezas.length });
-  const [mensaje, setMensaje] = useState("");
+  const [frase, setFrase] = useState(null);
   const [bordes, setBordes] = useState({ izq: true, der: true });
 
   useEffect(() => {
@@ -23,7 +26,7 @@ export default function JuegoGranja({ construidas = [], onProgreso, onVolver }) 
       alProgresar.current?.(p);
     };
     EventBus.on("progreso:actualizado", onP);
-    EventBus.on("pio:dice", setMensaje);
+    EventBus.on("peca:dice", setFrase);
     EventBus.on("camara:bordes", setBordes);
 
     const juego = new Phaser.Game({
@@ -36,7 +39,7 @@ export default function JuegoGranja({ construidas = [], onProgreso, onVolver }) 
 
     return () => {
       EventBus.off("progreso:actualizado", onP);
-      EventBus.off("pio:dice", setMensaje);
+      EventBus.off("peca:dice", setFrase);
       EventBus.off("camara:bordes", setBordes);
       juego.destroy(true);
     };
@@ -44,13 +47,21 @@ export default function JuegoGranja({ construidas = [], onProgreso, onVolver }) 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  function volver() {
+    // "Aquí se queda. Hasta luego." o, con el mundo completo, la despedida del tractor.
+    const completo = progreso.construidas === progreso.total;
+    callar();
+    decir(completo ? mundo.escenas.despedida : mundo.escenas.salir);
+    onVolver();
+  }
+
   return (
     <div className="relative h-full overflow-hidden">
       <div ref={contenedor} className="absolute inset-0" />
 
       <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between gap-2">
         <button
-          onClick={onVolver}
+          onClick={volver}
           className="pointer-events-auto flex h-12 items-center gap-2 rounded-2xl bg-white/90 px-4 text-[#2D3748] shadow-md active:scale-95"
         >
           <Icono nombre="casa" size={22} />
@@ -67,7 +78,7 @@ export default function JuegoGranja({ construidas = [], onProgreso, onVolver }) 
             ))}
           </div>
           <button
-            aria-label="Repetir instrucción"
+            aria-label="Repetir"
             onClick={() => EventBus.emit("voz:repetir")}
             className="grid h-10 w-10 place-items-center rounded-xl text-[#6B46C1] active:scale-95"
           >
@@ -96,12 +107,15 @@ export default function JuegoGranja({ construidas = [], onProgreso, onVolver }) 
         </button>
       )}
 
-      {mensaje && (
-        <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-2xl bg-white/95 p-3 shadow-lg md:right-auto md:max-w-sm">
-          <div className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-[#fff0e8] text-3xl">
-            {inicio.personaje.avatarRespaldo}
+      {frase && (
+        <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-2xl bg-white/95 p-3 shadow-lg md:right-auto md:max-w-md">
+          <div className="shrink-0">
+            {frase.hablante === "romeo" ? <AvatarRomeo size={56} /> : <AvatarPeca size={56} />}
           </div>
-          <p className="text-lg font-semibold text-[#2D3748]">{mensaje}</p>
+          <div>
+            <p className="text-sm font-bold text-[#6B46C1]">{NOMBRES[frase.hablante] ?? "Peca"}</p>
+            <p className="text-lg font-semibold leading-snug text-[#2D3748]">{frase.texto}</p>
+          </div>
         </div>
       )}
     </div>

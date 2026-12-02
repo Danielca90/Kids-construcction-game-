@@ -1,0 +1,726 @@
+{
+  "mundo": "granja",
+  "version": 1,
+  "audios": [
+    {
+      "id": "granja_general_nombre_es",
+      "idioma": "es",
+      "archivo": "granja_general_nombre_es.mp3",
+      "pieza": "general",
+      "tipo": "nombre",
+      "texto": "¡Pío, pío! Uy, esa fui yo. Soy Peca."
+    },
+    {
+      "id": "granja_general_cierre_01_es",
+      "idioma": "es",
+      "archivo": "granja_general_cierre_01_es.mp3",
+      "pieza": "general",
+      "tipo": "cierre",
+      "texto": "Ficha a ficha… ¡vuelve el color!"
+    },
+    {
+      "id": "granja_granja_intro_01_es",
+      "idioma": "es",
+      "archivo": "granja_granja_intro_01_es.mp3",
+      "pieza": "granja",
+      "tipo": "intro",
+      "texto": "¡Ayuda! Romeo se llevó el color de Mundo Aventura. Mira la Granja Pío Pío… hasta la hierba está gris."
+    },
+    {
+      "id": "granja_general_dato_01_es",
+      "idioma": "es",
+      "archivo": "granja_general_dato_01_es.mp3",
+      "pieza": "general",
+      "tipo": "dato",
+      "texto": "¡Verde! Quedó una gotita."
+    },
+    {
+      "id": "granja_tractor_cierre_01_es",
+      "idioma": "es",
+      "archivo": "granja_tractor_cierre_01_es.mp3",
+      "pieza": "tractor",
+      "tipo": "cierre",
+      "texto": "¡Lo armaste! … ¡Brum, brum! Mira por dónde pasó."
+    },
+    {
+      "id": "granja_general_dato_02_es",
+      "idioma": "es",
+      "archivo": "granja_general_dato_02_es.mp3",
+      "pieza": "general",
+      "tipo": "dato",
+      "texto": "Yo no fui."
+    },
+    {
+      "id": "granja_granja_dato_01_es",
+      "idioma": "es",
+      "archivo": "granja_granja_dato_01_es.mp3",
+      "pieza": "granja",
+      "tipo": "dato",
+      "texto": "¡Viene de la granja! ¿Nos ayudas a traerle color? Granja, en inglés, se dice farm."
+    },
+    {
+      "id": "granja_general_intro_01_es",
+      "idioma": "es",
+      "archivo": "granja_general_intro_01_es.mp3",
+      "pieza": "general",
+      "tipo": "intro",
+      "texto": "¡Pío, pío! Soy yo. ¿Qué miramos hoy?"
+    },
+    {
+      "id": "granja_general_dato_03_es",
+      "idioma": "es",
+      "archivo": "granja_general_dato_03_es.mp3",
+      "pieza": "general",
+      "tipo": "dato",
+      "texto": "Traje mi sombrero para devolver los colores. Pero… ¡si ya los pusiste todos en casa!"
+    },
+    {
+      "id": "granja_general_mision_es",
+      "idioma": "es",
+      "archivo": "granja_general_mision_es.mp3",
+      "pieza": "general",
+      "tipo": "mision",
+      "texto": "Casi todos, Romeo. Tócate la nariz."
+    },
+    {
+      "id": "granja_general_cierre_02_es",
+      "idioma": "es",
+      "archivo": "granja_general_cierre_02_es.mp3",
+      "pieza": "general",
+      "tipo": "cierre",
+      "texto": "Esta se queda aquí. Gracias."
+    },
+    {
+      "id": "granja_general_cierre_03_es",
+      "idioma": "es",
+      "archivo": "granja_general_cierre_03_es.mp3",
+      "pieza": "general",
+      "tipo": "cierre",
+      "texto": "Ficha a ficha… ¡Volvió el color!"
+    },
+    {
+      "id": "granja_tractor_intro_es",
+      "idioma": "es",
+      "archivo": "granja_tractor_intro_es.mp3",
+      "pieza": "tractor",
+      "tipo": "intro",
+      "texto": "Hola, héroe. Ayúdanos a recuperar el color en Mundo Aventura. Armemos juntos este tractor."
+    },
+    {
+      "id": "granja_tractor_cierre_02_es",
+      "idioma": "es",
+      "archivo": "granja_tractor_cierre_02_es.mp3",
+      "pieza": "tractor",
+      "tipo": "cierre",
+      "texto": "¡Lo armaste! ¡Brum, brum!"
+    },
+    {
+      "id": "granja_tractor_mision_es",
+      "idioma": "es",
+      "archivo": "granja_tractor_mision_es.mp3",
+      "pieza": "tractor",
+      "tipo": "mision",
+      "texto": "¿Nos ayudas a traer color a la granja? ¿Sabes cómo se dice granja en inglés? … Farm."
+    },
+    {
+      "id": "granja_granja_intro_02_es",
+      "idioma": "es",
+      "archivo": "granja_granja_intro_02_es.mp3",
+      "pieza": "granja",
+      "tipo": "intro",
+      "texto": "Aquí vive la vaca. Vamos a armar su granero. La puerta es grande. ¡Por ahí tiene que caber una vaca entera!"
+    },
+    {
+      "id": "granja_granja_cierre_es",
+      "idioma": "es",
+      "archivo": "granja_granja_cierre_es.mp3",
+      "pieza": "granja",
+      "tipo": "cierre",
+      "texto": "¡Qué bien encajó ese techo!"
+    },
+    {
+      "id": "granja_granja_dato_02_es",
+      "idioma": "es",
+      "archivo": "granja_granja_dato_02_es.mp3",
+      "pieza": "granja",
+      "tipo": "dato",
+      "texto": "Ah… conque eras tú."
+    },
+    {
+      "id": "granja_arbol_intro_es",
+      "idioma": "es",
+      "archivo": "granja_arbol_intro_es.mp3",
+      "pieza": "arbol",
+      "tipo": "intro",
+      "texto": "Armemos un árbol. Primero, el tronco. Las hojas van allá arriba."
+    },
+    {
+      "id": "granja_arbol_cierre_es",
+      "idioma": "es",
+      "archivo": "granja_arbol_cierre_es.mp3",
+      "pieza": "arbol",
+      "tipo": "cierre",
+      "texto": "¡Le pusiste la copa! Mira la sombra que hacen las hojas."
+    },
+    {
+      "id": "granja_arbol_dato_es",
+      "idioma": "es",
+      "archivo": "granja_arbol_dato_es.mp3",
+      "pieza": "arbol",
+      "tipo": "dato",
+      "texto": "Parece que tenemos visita."
+    },
+    {
+      "id": "granja_pajaro_intro_es",
+      "idioma": "es",
+      "archivo": "granja_pajaro_intro_es.mp3",
+      "pieza": "pajaro",
+      "tipo": "intro",
+      "texto": "Escucha. ¡Pío! Hay un pájaro por aquí. Vamos a armarle esas alitas."
+    },
+    {
+      "id": "granja_pajaro_cierre_es",
+      "idioma": "es",
+      "archivo": "granja_pajaro_cierre_es.mp3",
+      "pieza": "pajaro",
+      "tipo": "cierre",
+      "texto": "¡Ahí va tu pájaro!"
+    },
+    {
+      "id": "granja_pajaro_mision_es",
+      "idioma": "es",
+      "archivo": "granja_pajaro_mision_es.mp3",
+      "pieza": "pajaro",
+      "tipo": "mision",
+      "texto": "Otra vez."
+    },
+    {
+      "id": "granja_sol_intro_es",
+      "idioma": "es",
+      "archivo": "granja_sol_intro_es.mp3",
+      "pieza": "sol",
+      "tipo": "intro",
+      "texto": "Un sol redondito. Armémoslo juntos. Ese amarillo me recuerda a un limón."
+    },
+    {
+      "id": "granja_sol_cierre_es",
+      "idioma": "es",
+      "archivo": "granja_sol_cierre_es.mp3",
+      "pieza": "sol",
+      "tipo": "cierre",
+      "texto": "¡Salió tu sol! Tengo la cara calentita."
+    },
+    {
+      "id": "granja_sol_dato_es",
+      "idioma": "es",
+      "archivo": "granja_sol_dato_es.mp3",
+      "pieza": "sol",
+      "tipo": "dato",
+      "texto": "Me vendría bien la sombra de un árbol."
+    },
+    {
+      "id": "granja_luna_intro_es",
+      "idioma": "es",
+      "archivo": "granja_luna_intro_es.mp3",
+      "pieza": "luna",
+      "tipo": "intro",
+      "texto": "Mira la luna. Hoy parece una sonrisa. Sigamos su curva, ficha a ficha."
+    },
+    {
+      "id": "granja_luna_cierre_es",
+      "idioma": "es",
+      "archivo": "granja_luna_cierre_es.mp3",
+      "pieza": "luna",
+      "tipo": "cierre",
+      "texto": "¡La hiciste brillar!"
+    },
+    {
+      "id": "granja_luna_dato_es",
+      "idioma": "es",
+      "archivo": "granja_luna_dato_es.mp3",
+      "pieza": "luna",
+      "tipo": "dato",
+      "texto": "Alguien sigue despierto."
+    },
+    {
+      "id": "granja_cerditos_intro_es",
+      "idioma": "es",
+      "archivo": "granja_cerditos_intro_es.mp3",
+      "pieza": "cerditos",
+      "tipo": "intro",
+      "texto": "¡Oinc! Un cerdito. ¡Oinc! Y otro. Vamos a ponerle un hocico a cada uno."
+    },
+    {
+      "id": "granja_cerditos_cierre_es",
+      "idioma": "es",
+      "archivo": "granja_cerditos_cierre_es.mp3",
+      "pieza": "cerditos",
+      "tipo": "cierre",
+      "texto": "¡Dos hocicos rosados!"
+    },
+    {
+      "id": "granja_cerditos_sonido_es",
+      "idioma": "es",
+      "archivo": "granja_cerditos_sonido_es.mp3",
+      "pieza": "cerditos",
+      "tipo": "sonido",
+      "texto": "Oinc."
+    },
+    {
+      "id": "granja_vaca_intro_es",
+      "idioma": "es",
+      "archivo": "granja_vaca_intro_es.mp3",
+      "pieza": "vaca",
+      "tipo": "intro",
+      "texto": "¡Muuu! Aquí está la vaca. Armémosla despacito. Ya le asoma una mancha."
+    },
+    {
+      "id": "granja_vaca_cierre_es",
+      "idioma": "es",
+      "archivo": "granja_vaca_cierre_es.mp3",
+      "pieza": "vaca",
+      "tipo": "cierre",
+      "texto": "¡La armaste! Voy a saludarla. ¿Miuuu?"
+    },
+    {
+      "id": "granja_vaca_dato_es",
+      "idioma": "es",
+      "archivo": "granja_vaca_dato_es.mp3",
+      "pieza": "vaca",
+      "tipo": "dato",
+      "texto": "Ah. Así."
+    },
+    {
+      "id": "granja_gallina_intro_es",
+      "idioma": "es",
+      "archivo": "granja_gallina_intro_es.mp3",
+      "pieza": "gallina",
+      "tipo": "intro",
+      "texto": "Co, co, co. La gallina anda por aquí. Esa pieza roja es su cresta. La lleva en la cabeza."
+    },
+    {
+      "id": "granja_gallina_cierre_es",
+      "idioma": "es",
+      "archivo": "granja_gallina_cierre_es.mp3",
+      "pieza": "gallina",
+      "tipo": "cierre",
+      "texto": "¡Ahí va tu gallina! Pic, pic… encontró un granito."
+    },
+    {
+      "id": "granja_gallina_dato_es",
+      "idioma": "es",
+      "archivo": "granja_gallina_dato_es.mp3",
+      "pieza": "gallina",
+      "tipo": "dato",
+      "texto": "Alguien más tiene hambre."
+    },
+    {
+      "id": "granja_general_intro_02_es",
+      "idioma": "es",
+      "archivo": "granja_general_intro_02_es.mp3",
+      "pieza": "general",
+      "tipo": "intro",
+      "texto": "¡Vamos allá!"
+    },
+    {
+      "id": "granja_tractor_dato_es",
+      "idioma": "es",
+      "archivo": "granja_tractor_dato_es.mp3",
+      "pieza": "tractor",
+      "tipo": "dato",
+      "texto": "Mira el hueco. Es redondo, como la rueda."
+    },
+    {
+      "id": "granja_granja_nombre_es",
+      "idioma": "es",
+      "archivo": "granja_granja_nombre_es.mp3",
+      "pieza": "granja",
+      "tipo": "nombre",
+      "texto": "Granja. Farm."
+    },
+    {
+      "id": "granja_general_cierre_04_es",
+      "idioma": "es",
+      "archivo": "granja_general_cierre_04_es.mp3",
+      "pieza": "general",
+      "tipo": "cierre",
+      "texto": "Aquí se queda. Hasta luego."
+    },
+    {
+      "id": "granja_general_intro_03_es",
+      "idioma": "es",
+      "archivo": "granja_general_intro_03_es.mp3",
+      "pieza": "general",
+      "tipo": "intro",
+      "texto": "Mira. Aquí está la ficha que pusiste."
+    },
+    {
+      "id": "granja_tractor_cierre_03_es",
+      "idioma": "es",
+      "archivo": "granja_tractor_cierre_03_es.mp3",
+      "pieza": "tractor",
+      "tipo": "cierre",
+      "texto": "Cuando veas algo verde, acuérdate de tu tractor. ¡Brum, brum!"
+    },
+    {
+      "id": "granja_general_nombre_en",
+      "idioma": "en",
+      "archivo": "granja_general_nombre_en.mp3",
+      "pieza": "general",
+      "tipo": "nombre",
+      "texto": "Peep, peep! Oops, that was me. I’m Peca."
+    },
+    {
+      "id": "granja_general_cierre_01_en",
+      "idioma": "en",
+      "archivo": "granja_general_cierre_01_en.mp3",
+      "pieza": "general",
+      "tipo": "cierre",
+      "texto": "Brick by brick… the colors come back!"
+    },
+    {
+      "id": "granja_granja_intro_01_en",
+      "idioma": "en",
+      "archivo": "granja_granja_intro_01_en.mp3",
+      "pieza": "granja",
+      "tipo": "intro",
+      "texto": "Help! Romeo took the colors from Adventure World. Look at Peep Peep Farm… even the grass is gray."
+    },
+    {
+      "id": "granja_general_dato_01_en",
+      "idioma": "en",
+      "archivo": "granja_general_dato_01_en.mp3",
+      "pieza": "general",
+      "tipo": "dato",
+      "texto": "Green! There’s one drop left."
+    },
+    {
+      "id": "granja_tractor_cierre_01_en",
+      "idioma": "en",
+      "archivo": "granja_tractor_cierre_01_en.mp3",
+      "pieza": "tractor",
+      "tipo": "cierre",
+      "texto": "You built it! … Vroom, vroom! Look at the grass behind it."
+    },
+    {
+      "id": "granja_general_dato_02_en",
+      "idioma": "en",
+      "archivo": "granja_general_dato_02_en.mp3",
+      "pieza": "general",
+      "tipo": "dato",
+      "texto": "That wasn’t me."
+    },
+    {
+      "id": "granja_granja_dato_01_en",
+      "idioma": "en",
+      "archivo": "granja_granja_dato_01_en.mp3",
+      "pieza": "granja",
+      "tipo": "dato",
+      "texto": "It’s coming from the farm! Shall we bring its colors back? Listen to the word. Farm."
+    },
+    {
+      "id": "granja_general_intro_01_en",
+      "idioma": "en",
+      "archivo": "granja_general_intro_01_en.mp3",
+      "pieza": "general",
+      "tipo": "intro",
+      "texto": "Peep, peep! It’s me. What shall we look at today?"
+    },
+    {
+      "id": "granja_general_dato_03_en",
+      "idioma": "en",
+      "archivo": "granja_general_dato_03_en.mp3",
+      "pieza": "general",
+      "tipo": "dato",
+      "texto": "I brought my hat to give the colors back. But… you already put them all back where they belong!"
+    },
+    {
+      "id": "granja_general_mision_en",
+      "idioma": "en",
+      "archivo": "granja_general_mision_en.mp3",
+      "pieza": "general",
+      "tipo": "mision",
+      "texto": "Almost all of them, Romeo. Touch your nose."
+    },
+    {
+      "id": "granja_general_cierre_02_en",
+      "idioma": "en",
+      "archivo": "granja_general_cierre_02_en.mp3",
+      "pieza": "general",
+      "tipo": "cierre",
+      "texto": "This one stays here. Thank you."
+    },
+    {
+      "id": "granja_general_cierre_03_en",
+      "idioma": "en",
+      "archivo": "granja_general_cierre_03_en.mp3",
+      "pieza": "general",
+      "tipo": "cierre",
+      "texto": "Brick by brick… The colors came back!"
+    },
+    {
+      "id": "granja_tractor_intro_en",
+      "idioma": "en",
+      "archivo": "granja_tractor_intro_en.mp3",
+      "pieza": "tractor",
+      "tipo": "intro",
+      "texto": "Hi, hero! Help us bring the colors back to Adventure World. Let’s build this tractor together."
+    },
+    {
+      "id": "granja_tractor_cierre_02_en",
+      "idioma": "en",
+      "archivo": "granja_tractor_cierre_02_en.mp3",
+      "pieza": "tractor",
+      "tipo": "cierre",
+      "texto": "You built it! Vroom, vroom!"
+    },
+    {
+      "id": "granja_tractor_mision_en",
+      "idioma": "en",
+      "archivo": "granja_tractor_mision_en.mp3",
+      "pieza": "tractor",
+      "tipo": "mision",
+      "texto": "Shall we bring the colors back to the farm? Listen. Farm."
+    },
+    {
+      "id": "granja_granja_intro_02_en",
+      "idioma": "en",
+      "archivo": "granja_granja_intro_02_en.mp3",
+      "pieza": "granja",
+      "tipo": "intro",
+      "texto": "This is where the cow lives. Let’s build her barn. That’s a big door. A whole cow has to fit through it!"
+    },
+    {
+      "id": "granja_granja_cierre_en",
+      "idioma": "en",
+      "archivo": "granja_granja_cierre_en.mp3",
+      "pieza": "granja",
+      "tipo": "cierre",
+      "texto": "That roof fits just right!"
+    },
+    {
+      "id": "granja_granja_dato_02_en",
+      "idioma": "en",
+      "archivo": "granja_granja_dato_02_en.mp3",
+      "pieza": "granja",
+      "tipo": "dato",
+      "texto": "Ah… so it was you."
+    },
+    {
+      "id": "granja_arbol_intro_en",
+      "idioma": "en",
+      "archivo": "granja_arbol_intro_en.mp3",
+      "pieza": "arbol",
+      "tipo": "intro",
+      "texto": "Let’s build a tree. The trunk comes first. The leaves go way up high."
+    },
+    {
+      "id": "granja_arbol_cierre_en",
+      "idioma": "en",
+      "archivo": "granja_arbol_cierre_en.mp3",
+      "pieza": "arbol",
+      "tipo": "cierre",
+      "texto": "You gave the tree its leafy top! Look at the shade underneath."
+    },
+    {
+      "id": "granja_arbol_dato_en",
+      "idioma": "en",
+      "archivo": "granja_arbol_dato_en.mp3",
+      "pieza": "arbol",
+      "tipo": "dato",
+      "texto": "Sounds like we have a visitor."
+    },
+    {
+      "id": "granja_pajaro_intro_en",
+      "idioma": "en",
+      "archivo": "granja_pajaro_intro_en.mp3",
+      "pieza": "pajaro",
+      "tipo": "intro",
+      "texto": "Listen. Peep! There’s a bird nearby. Let’s build its little wings."
+    },
+    {
+      "id": "granja_pajaro_cierre_en",
+      "idioma": "en",
+      "archivo": "granja_pajaro_cierre_en.mp3",
+      "pieza": "pajaro",
+      "tipo": "cierre",
+      "texto": "There goes your bird!"
+    },
+    {
+      "id": "granja_pajaro_mision_en",
+      "idioma": "en",
+      "archivo": "granja_pajaro_mision_en.mp3",
+      "pieza": "pajaro",
+      "tipo": "mision",
+      "texto": "Let me try again."
+    },
+    {
+      "id": "granja_sol_intro_en",
+      "idioma": "en",
+      "archivo": "granja_sol_intro_en.mp3",
+      "pieza": "sol",
+      "tipo": "intro",
+      "texto": "A big, round sun. Let’s build it together. That yellow reminds me of a lemon."
+    },
+    {
+      "id": "granja_sol_cierre_en",
+      "idioma": "en",
+      "archivo": "granja_sol_cierre_en.mp3",
+      "pieza": "sol",
+      "tipo": "cierre",
+      "texto": "Your sun is up! My face feels warm."
+    },
+    {
+      "id": "granja_sol_dato_en",
+      "idioma": "en",
+      "archivo": "granja_sol_dato_en.mp3",
+      "pieza": "sol",
+      "tipo": "dato",
+      "texto": "A little shade under a tree would feel lovely."
+    },
+    {
+      "id": "granja_luna_intro_en",
+      "idioma": "en",
+      "archivo": "granja_luna_intro_en.mp3",
+      "pieza": "luna",
+      "tipo": "intro",
+      "texto": "Look at the moon. Today it looks like a smile. Let’s follow its curve, brick by brick."
+    },
+    {
+      "id": "granja_luna_cierre_en",
+      "idioma": "en",
+      "archivo": "granja_luna_cierre_en.mp3",
+      "pieza": "luna",
+      "tipo": "cierre",
+      "texto": "You made it shine!"
+    },
+    {
+      "id": "granja_luna_dato_en",
+      "idioma": "en",
+      "archivo": "granja_luna_dato_en.mp3",
+      "pieza": "luna",
+      "tipo": "dato",
+      "texto": "Someone’s still awake."
+    },
+    {
+      "id": "granja_cerditos_intro_en",
+      "idioma": "en",
+      "archivo": "granja_cerditos_intro_en.mp3",
+      "pieza": "cerditos",
+      "tipo": "intro",
+      "texto": "Oink! One piglet. Oink! And another. Let’s give each one a snout."
+    },
+    {
+      "id": "granja_cerditos_cierre_en",
+      "idioma": "en",
+      "archivo": "granja_cerditos_cierre_en.mp3",
+      "pieza": "cerditos",
+      "tipo": "cierre",
+      "texto": "Two pink snouts!"
+    },
+    {
+      "id": "granja_cerditos_sonido_en",
+      "idioma": "en",
+      "archivo": "granja_cerditos_sonido_en.mp3",
+      "pieza": "cerditos",
+      "tipo": "sonido",
+      "texto": "Oink."
+    },
+    {
+      "id": "granja_vaca_intro_en",
+      "idioma": "en",
+      "archivo": "granja_vaca_intro_en.mp3",
+      "pieza": "vaca",
+      "tipo": "intro",
+      "texto": "Mooo! Here’s the cow. Let’s build her. Look, there’s her first spot."
+    },
+    {
+      "id": "granja_vaca_cierre_en",
+      "idioma": "en",
+      "archivo": "granja_vaca_cierre_en.mp3",
+      "pieza": "vaca",
+      "tipo": "cierre",
+      "texto": "You built her! I’ll say hello. Mee-ooo?"
+    },
+    {
+      "id": "granja_vaca_dato_en",
+      "idioma": "en",
+      "archivo": "granja_vaca_dato_en.mp3",
+      "pieza": "vaca",
+      "tipo": "dato",
+      "texto": "Oh. Like that."
+    },
+    {
+      "id": "granja_gallina_intro_en",
+      "idioma": "en",
+      "archivo": "granja_gallina_intro_en.mp3",
+      "pieza": "gallina",
+      "tipo": "intro",
+      "texto": "Cluck, cluck, cluck. The hen is here. That red brick is her comb. It goes on her head."
+    },
+    {
+      "id": "granja_gallina_cierre_en",
+      "idioma": "en",
+      "archivo": "granja_gallina_cierre_en.mp3",
+      "pieza": "gallina",
+      "tipo": "cierre",
+      "texto": "There goes your hen! Peck, peck… she found a seed."
+    },
+    {
+      "id": "granja_gallina_dato_en",
+      "idioma": "en",
+      "archivo": "granja_gallina_dato_en.mp3",
+      "pieza": "gallina",
+      "tipo": "dato",
+      "texto": "Someone else is hungry."
+    },
+    {
+      "id": "granja_general_intro_02_en",
+      "idioma": "en",
+      "archivo": "granja_general_intro_02_en.mp3",
+      "pieza": "general",
+      "tipo": "intro",
+      "texto": "Let’s go!"
+    },
+    {
+      "id": "granja_tractor_dato_en",
+      "idioma": "en",
+      "archivo": "granja_tractor_dato_en.mp3",
+      "pieza": "tractor",
+      "tipo": "dato",
+      "texto": "Look at the space. It’s round, like the wheel."
+    },
+    {
+      "id": "granja_granja_nombre_en",
+      "idioma": "en",
+      "archivo": "granja_granja_nombre_en.mp3",
+      "pieza": "granja",
+      "tipo": "nombre",
+      "texto": "Farm."
+    },
+    {
+      "id": "granja_general_cierre_04_en",
+      "idioma": "en",
+      "archivo": "granja_general_cierre_04_en.mp3",
+      "pieza": "general",
+      "tipo": "cierre",
+      "texto": "It’ll be right here. See you soon."
+    },
+    {
+      "id": "granja_general_intro_03_en",
+      "idioma": "en",
+      "archivo": "granja_general_intro_03_en.mp3",
+      "pieza": "general",
+      "tipo": "intro",
+      "texto": "Look. Here’s the brick you put in."
+    },
+    {
+      "id": "granja_tractor_cierre_03_en",
+      "idioma": "en",
+      "archivo": "granja_tractor_cierre_03_en.mp3",
+      "pieza": "tractor",
+      "tipo": "cierre",
+      "texto": "When you see something green, think of your tractor. Vroom, vroom!"
+    }
+  ]
+}

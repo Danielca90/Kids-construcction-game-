@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Propuesta 3 · El libro que se despliega</title>
+<style>
+  :root { --papel: #fbf5e9; --papel-osc: #efe4cf; --tapa: #6b46c1; --tapa-osc: #4c2f94; --texto: #3b3550; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; font-family: "Nunito", system-ui, sans-serif; color: var(--texto); touch-action: none; }
+  body { background: radial-gradient(circle at 50% 30%, #f3effc, #d9cff3); display: grid; place-items: center; }
+  .pantalla { position: absolute; inset: 0; display: grid; place-items: center; }
+  .oculta { display: none !important; }
+
+  /* ---------- El libro ---------- */
+  .libro { position: relative; width: min(94vw, 165vh); aspect-ratio: 2 / 1.05; perspective: 2400px; }
+  .hoja {
+    position: absolute; inset: 0; border-radius: 10px 10px 14px 14px; overflow: hidden;
+    background:
+      linear-gradient(90deg, transparent 47%, rgba(0,0,0,.12) 50%, transparent 53%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E"),
+      var(--papel);
+    box-shadow: 0 30px 60px rgba(60,40,110,.3), 0 6px 0 var(--papel-osc), 0 12px 0 #e5d8bd;
+  }
+  .cintas { position: absolute; left: 49%; bottom: -46px; display: flex; gap: 6px; z-index: 3; }
+  .cinta { width: 16px; height: 60px; border-radius: 0 0 4px 4px; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%); }
+
+  /* Portada */
+  .portada {
+    position: absolute; left: 50%; right: 0; top: 0; bottom: 0; transform-origin: left center; border-radius: 4px 14px 14px 4px;
+    background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.18), transparent 45%), linear-gradient(150deg, var(--tapa), var(--tapa-osc));
+    box-shadow: inset 8px 0 14px rgba(0,0,0,.25), 0 30px 60px rgba(60,40,110,.35);
+    transition: transform 1.2s cubic-bezier(.6,0,.3,1); display: grid; place-items: center; cursor: pointer; z-index: 5;
+    backface-visibility: hidden; /* al abrirse no tapa la página del índice */
+  }
+  .portada h1 { margin: 0; color: #fff; font-size: clamp(34px, 7vw, 80px); text-shadow: 0 4px 0 var(--tapa-osc); }
+  .portada p { position: absolute; bottom: 10%; color: #e9e1ff; font-weight: 800; font-size: clamp(14px, 2vw, 20px); }
+  .libro.abierto .portada { transform: rotateY(-178deg); pointer-events: none; }
+  .marcador { position: absolute; top: -70px; left: 62%; z-index: 6; transition: transform .8s; animation: asoma 2.4s ease-in-out infinite; }
+  @keyframes asoma { 50% { transform: translateY(-8px); } }
+  .libro.abierto .marcador { transform: translateX(-30vw) rotate(-10deg); }
+
+  /* Índice con pestañas */
+  .indice { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; }
+  .indice .izq { display: grid; place-items: center; padding: 6%; }
+  .indice .izq div { font-weight: 900; font-size: clamp(20px, 3vw, 36px); text-align: center; line-height: 1.2; }
+  .pestanas { position: absolute; right: -4%; top: 10%; display: flex; flex-direction: column; gap: 12px; }
+  .pestana {
+    width: clamp(110px, 16vw, 200px); padding: 10px 14px 10px 18px; border-radius: 0 16px 16px 0; color: #fff; font-weight: 900;
+    font-size: clamp(14px, 1.9vw, 22px); display: flex; align-items: center; gap: 10px; cursor: pointer;
+    box-shadow: 4px 4px 0 rgba(0,0,0,.12);
+  }
+  .pestana img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; }
+  .pestana.bloqueada { background: #b7b0c8 !important; cursor: default; }
+  .pestana.bloqueada img { filter: grayscale(1); }
+  .titulo-pagina { position: absolute; right: 8%; bottom: 10%; width: 40%; text-align: center; font-weight: 800; color: #7a7290; font-size: clamp(14px, 1.8vw, 20px); }
+
+  /* ---------- Mundo: páginas en vez de deslizar ---------- */
+  .pliego { position: absolute; inset: 0; background-repeat: no-repeat; filter: saturate(.4); transition: filter 1.2s; }
+  .pliego.con-color { filter: saturate(.85); }
+  .pliego::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 47%, rgba(0,0,0,.18) 50%, transparent 53%); pointer-events: none; }
+  .popup { position: absolute; transform-origin: bottom center; transform: translate(-50%, -100%) scaleY(0); cursor: pointer; filter: drop-shadow(0 8px 4px rgba(0,0,0,.28)); }
+  .popup.arriba { animation: levanta .7s cubic-bezier(.3,1.6,.5,1) forwards; }
+  .popup.sugerido::before {
+    content: ""; position: absolute; left: 50%; top: -34px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%;
+    background: #ff7f6e; box-shadow: 0 0 0 6px rgba(255,127,110,.35); animation: late 1s ease-in-out infinite;
+  }
+  @keyframes levanta { to { transform: translate(-50%, -100%) scaleY(1); } }
+  @keyframes late { 50% { transform: scale(1.3); } }
+  .esquina {
+    position: absolute; bottom: 0; width: 12%; aspect-ratio: 1; cursor: pointer; z-index: 4;
+    background: linear-gradient(135deg, transparent 50%, var(--papel-osc) 50%, #fff 75%);
+    filter: drop-shadow(-4px -4px 6px rgba(0,0,0,.15)); transition: width .2s;
+  }
+  .esquina:hover { width: 14%; }
+  .esquina.der { right: 0; }
+  .esquina.izq { left: 0; transform: scaleX(-1); }
+  .num-pagina { position: absolute; bottom: 3%; font-weight: 800; color: #9a93ad; }
+  .volver-indice {
+    position: absolute; top: -18px; left: 4%; z-index: 6; padding: 10px 18px 16px; border: 0; border-radius: 0 0 12px 12px;
+    background: var(--tapa); color: #fff; font-weight: 900; font-size: 16px; cursor: pointer;
+  }
+
+  /* Hoja que se voltea */
+  .volteo {
+    position: absolute; left: 50%; right: 0; top: 0; bottom: 0; transform-origin: left center; z-index: 20;
+    background: linear-gradient(90deg, var(--papel-osc), var(--papel)); border-radius: 0 14px 14px 0;
+    animation: voltea .8s cubic-bezier(.6,0,.4,1) forwards; box-shadow: -10px 0 30px rgba(0,0,0,.2);
+  }
+  .volteo.atras { left: 0; right: 50%; transform-origin: right center; animation-name: voltea-atras; border-radius: 14px 0 0 14px; }
+  @keyframes voltea { to { transform: rotateY(-180deg); } }
+  @keyframes voltea-atras { to { transform: rotateY(180deg); } }
+
+  /* ---------- Construir: plantilla con huecos y hoja de pegatinas ---------- */
+  .plantilla { position: absolute; inset: 0; display: grid; grid-template-rows: 1fr auto; }
+  .area-plantilla { display: grid; place-items: center; position: relative; }
+  .hueco {
+    border-radius: 6px; background: #d9ceb5;
+    box-shadow: inset 0 4px 8px rgba(0,0,0,.28), inset 0 -2px 0 rgba(255,255,255,.6);
+  }
+  .hueco.lleno { background: transparent; box-shadow: none; }
+  .hoja-pegatinas {
+    margin: 0 6% 5%; padding: 18px; border-radius: 16px; background: #fff; display: flex; flex-wrap: wrap; gap: 18px;
+    justify-content: center; align-items: flex-end; box-shadow: 0 6px 0 #e5d8bd, inset 0 0 0 3px #f0e8d8; position: relative;
+  }
+  .hoja-pegatinas::before { content: "pegatinas"; position: absolute; top: -12px; left: 18px; background: var(--tapa); color: #fff; font-weight: 900; font-size: 12px; padding: 2px 10px; border-radius: 8px; }
+  .ladrillo.suelto { position: relative; cursor: grab; touch-action: none; outline: 3px solid #fff; box-shadow: 0 3px 6px rgba(0,0,0,.25); }
+  .ladrillo.suelto::after { content: ""; position: absolute; right: -3px; bottom: -3px; width: 14px; height: 14px; background: linear-gradient(135deg, transparent 50%, #eee 50%); }
+  .ladrillo.arrastrando { transform: rotate(-4deg) scale(1.1) !important; }
+  .ladrillo.rebote { transition: all .35s ease; }
+  .ladrillo.encajado { animation: pega .3s ease-out; }
+  @keyframes pega { 0% { transform: scale(1.15) rotate(-3deg); } }
+  .narrador {
+    position: absolute; left: 3%; top: 4%; display: flex; gap: 10px; align-items: flex-start; z-index: 5; max-width: 46%;
+  }
+  .narrador .texto { background: #fff; border-radius: 4px 18px 18px 18px; padding: 10px 14px; font-weight: 800; font-size: clamp(14px, 1.8vw, 19px); box-shadow: 0 4px 10px rgba(0,0,0,.12); }
+</style>
+</head>
+<body>
+
+<!-- INICIO: libro cerrado -> índice con pestañas -->
+<section id="inicio" class="pantalla">
+  <div class="libro" id="libro">
+    <div class="hoja">
+      <div class="indice">
+        <div class="izq"><div>¿A qué mundo<br/>le devolvemos<br/>el color?</div></div>
+        <div></div>
+      </div>
+      <div class="titulo-pagina">Toca una pestaña</div>
+    </div>
+    <div class="pestanas">
+      <div class="pestana" id="pestana-granja" style="background:#38a169"><img src="/assets/mundos/granja/ilustracion_portada.webp" alt="" />Granja</div>
+      <div class="pestana bloqueada"><img src="/assets/mundos/granja/ilustracion_portada.webp" alt="" />Ciudad</div>
+      <div class="pestana bloqueada"><img src="/assets/mundos/granja/ilustracion_portada.webp" alt="" />Selva</div>
+    </div>
+    <div class="portada" id="portada"><h1>Fichitas</h1><p>Toca para abrir</p></div>
+    <div class="marcador" id="marcador"></div>
+    <div class="cintas" id="cintas-inicio"></div>
+  </div>
+</section>
+
+<!-- MUNDO: un pliego por página -->
+<section id="mundo" class="pantalla oculta">
+  <div class="libro">
+    <div class="hoja" id="hoja-mundo">
+      <div class="pliego" id="pliego"></div>
+      <div class="esquina izq" id="pag-ant" aria-label="Página anterior"></div>
+      <div class="esquina der" id="pag-sig" aria-label="Página siguiente"></div>
+      <div class="narrador"><div id="peca-mundo"></div><div class="texto" id="texto-mundo"></div></div>
+    </div>
+    <button class="volver-indice" id="a-indice">Índice</button>
+    <div class="cintas" id="cintas-mundo"></div>
+  </div>
+</section>
+
+<!-- CONSTRUIR: plantilla y pegatinas -->
+<section id="construir" class="pantalla oculta">
+  <div class="libro">
+    <div class="hoja">
+      <div class="plantilla">
+        <div class="area-plantilla"><div id="tablero"></div></div>
+        <div class="hoja-pegatinas" id="pegatinas"></div>
+      </div>
+      <div class="narrador"><div id="peca-construir"></div><div class="texto" id="texto-construir"></div></div>
+    </div>
+  </div>
+</section>
+
+<script type="module">
+  import { FONDO, PIEZAS, pecaSVG, decir, decirVarias, crearFigura, montarArmado } from "./comun.js";
+
+  const $ = (id) => document.getElementById(id);
+  const mostrar = (id) => { for (const s of document.querySelectorAll(".pantalla")) s.classList.toggle("oculta", s.id !== id); };
+  const hechas = new Set();
+  const PAGINAS = 3; // el paisaje largo se reparte en 3 pliegos
+  let pagina = 1;
+
+  // Una cinta de color por pieza terminada, en el borde del libro.
+  function pintarCintas() {
+    const colores = { tractor: "#38A169" };
+    for (const id of ["cintas-inicio", "cintas-mundo"]) {
+      $(id).innerHTML = [...hechas].map((p) => `<div class="cinta" style="background:${colores[p]}"></div>`).join("");
+    }
+  }
+
+  // Voltear una hoja: a mitad del giro cambia el contenido.
+  function voltear(haciaAtras, alMedio) {
+    const contenedor = document.querySelector(".pantalla:not(.oculta) .libro");
+    const v = document.createElement("div");
+    v.className = "volteo" + (haciaAtras ? " atras" : "");
+    contenedor.append(v);
+    setTimeout(alMedio, 400);
+    setTimeout(() => v.remove(), 800);
+  }
+
+  // ---- Inicio ----
+  $("marcador").innerHTML = pecaSVG(96);
+  $("portada").addEventListener("click", () => {
+    $("libro").classList.add("abierto");
+    decir("granja_general_nombre");
+  });
+  $("pestana-granja").addEventListener("click", () => voltear(false, () => { mostrar("mundo"); abrirPagina(hechas.size ? 2 : 1, true); }));
+
+  // ---- Mundo ----
+  function abrirPagina(n, primera = false) {
+    pagina = Math.max(1, Math.min(PAGINAS, n));
+    const pliego = $("pliego");
+    const hoja = $("hoja-mundo");
+    const alto = hoja.clientHeight;
+    const anchoFondo = alto * FONDO.ancho / FONDO.alto;
+    const desde = (pagina - 1) * (anchoFondo - hoja.clientWidth) / (PAGINAS - 1);
+    Object.assign(pliego.style, {
+      backgroundImage: `url(${FONDO.src})`, backgroundSize: `${anchoFondo}px ${alto}px`, backgroundPosition: `-${desde}px 0`,
+    });
+    pliego.classList.toggle("con-color", hechas.size > 0);
+    pliego.innerHTML = `<div class="num-pagina" style="left:${pagina === 1 ? 6 : 47}%">página ${pagina} de ${PAGINAS}</div>`;
+    const celda = alto / 28;
+    let retraso = 0;
+    for (const [id, p] of Object.entries(PIEZAS)) {
+      const xPagina = p.x * anchoFondo - desde;
+      if (xPagina < 0 || xPagina > hoja.clientWidth) continue;
+      const o = document.createElement("div");
+      o.className = "popup" + (id === "tractor" && !hechas.has(id) ? " sugerido" : "");
+      o.dataset.id = id;
+      const fig = crearFigura(p.forma, celda, { enGris: !hechas.has(id) });
+      Object.assign(o.style, { left: `${xPagina}px`, top: `${p.y * alto + fig.style.height.replace("px", "") / 2}px` });
+      o.append(fig);
+      pliego.append(o);
+      setTimeout(() => o.classList.add("arriba"), 200 + retraso); // las figuras se levantan de la página
+      retraso += 120;
+      o.addEventListener("click", () => {
+        if (id === "tractor" && !hechas.has(id)) voltear(false, construir);
+        else decir("granja_general_intro_02", $("texto-mundo"));
+      });
+    }
+    $("pag-ant").classList.toggle("oculta", pagina === 1);
+    $("pag-sig").classList.toggle("oculta", pagina === PAGINAS);
+    $("peca-mundo").innerHTML = pecaSVG(64);
+    if (primera && hechas.size === 0) decirVarias(["granja_granja_intro_01", "granja_tractor_intro"], $("texto-mundo"));
+    else if (primera) decir("granja_general_cierre_01", $("texto-mundo"));
+    else if (!hechas.has("tractor") && pagina !== 2) $("texto-mundo").textContent = "El tractor está en otra página…";
+  }
+  $("pag-sig").addEventListener("click", () => voltear(false, () => abrirPagina(pagina + 1)));
+  $("pag-ant").addEventListener("click", () => voltear(true, () => abrirPagina(pagina - 1)));
+  $("a-indice").addEventListener("click", () => voltear(true, () => mostrar("inicio")));
+  addEventListener("resize", () => { if (!$("mundo").classList.contains("oculta")) abrirPagina(pagina); });
+
+  // ---- Construir ----
+  function construir() {
+    mostrar("construir");
+    $("peca-construir").innerHTML = pecaSVG(60);
+    const celda = Math.min(innerHeight / 14, innerWidth / 22);
+    decir("granja_tractor_dato", $("texto-construir"));
+    montarArmado({
+      tablero: $("tablero"), bandeja: $("pegatinas"), forma: PIEZAS.tractor.forma, celda, modo: "libre",
+      alTerminar: () => {
+        decir("granja_tractor_cierre_02", $("texto-construir")).then(() => {
+          hechas.add("tractor");
+          pintarCintas();
+          voltear(true, () => { mostrar("mundo"); abrirPagina(2, true); });
+        });
+      },
+    });
+  }
+</script>
+</body>
+</html>

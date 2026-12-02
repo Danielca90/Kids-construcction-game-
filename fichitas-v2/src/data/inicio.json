@@ -2,17 +2,31 @@
   "version": 3,
   "titulo": "Fichitas",
   "personaje": {
-    "id": "pio",
-    "nombre": "Pío",
-    "avatar": "assets/personaje/pio_idle.png",
-    "avatarRespaldo": "🐥",
-    "burbuja": "¡Hola! Soy Pío. ¿Jugamos?",
-    "voz": "general_bienvenida_inicio"
+    "id": "peca",
+    "nombre": "Peca",
+    "burbuja": "¡Pío, pío! Uy, esa fui yo. Soy Peca.",
+    "voz": "granja_general_nombre"
   },
   "barraSuperior": [
-    { "id": "inicio", "icono": "casa", "accion": "ir_inicio", "voz": "general_boton_inicio" },
-    { "id": "altavoz", "icono": "altavoz", "accion": "repetir_voz", "voz": "general_boton_altavoz" },
-    { "id": "padres", "icono": "familia", "accion": "abrir_padres", "requiereCompuerta": true, "voz": "general_boton_padres" }
+    {
+      "id": "inicio",
+      "icono": "casa",
+      "accion": "ir_inicio",
+      "voz": "general_boton_inicio"
+    },
+    {
+      "id": "altavoz",
+      "icono": "altavoz",
+      "accion": "repetir_voz",
+      "voz": "general_boton_altavoz"
+    },
+    {
+      "id": "padres",
+      "icono": "familia",
+      "accion": "abrir_padres",
+      "requiereCompuerta": true,
+      "voz": "general_boton_padres"
+    }
   ],
   "mundos": [
     {
@@ -26,7 +40,11 @@
       "estrellasTotal": 3,
       "enPrimeraVersion": true,
       "mostrarEnInicio": true,
-      "boton": { "texto": "Jugar", "icono": "jugar", "accion": "entrar_mundo" }
+      "boton": {
+        "texto": "Jugar",
+        "icono": "jugar",
+        "accion": "entrar_mundo"
+      }
     },
     {
       "id": "ciudad",
@@ -39,7 +57,11 @@
       "estrellasTotal": 3,
       "enPrimeraVersion": false,
       "mostrarEnInicio": true,
-      "boton": { "texto": "Bloqueado", "icono": "bloqueado", "accion": "ninguna" }
+      "boton": {
+        "texto": "Bloqueado",
+        "icono": "bloqueado",
+        "accion": "ninguna"
+      }
     },
     {
       "id": "selva",
@@ -52,17 +74,37 @@
       "estrellasTotal": 3,
       "enPrimeraVersion": false,
       "mostrarEnInicio": false,
-      "boton": { "texto": "Bloqueado", "icono": "bloqueado", "accion": "ninguna" }
+      "boton": {
+        "texto": "Bloqueado",
+        "icono": "bloqueado",
+        "accion": "ninguna"
+      }
     }
   ],
   "panelPadres": {
     "titulo": "Para padres",
-    "compuerta": { "pregunta": "¿Cuánto es 7 + 5?", "respuesta": 12, "voz": "general_compuerta" },
+    "compuerta": {
+      "pregunta": "¿Cuánto es 7 + 5?",
+      "respuesta": 12,
+      "voz": "general_compuerta"
+    },
     "opciones": [
-      { "id": "progreso", "texto": "Progreso del niño" },
-      { "id": "ajustes", "texto": "Ajustes de audio" },
-      { "id": "privacidad", "texto": "Política de privacidad" },
-      { "id": "resena", "texto": "Dejar una reseña" }
+      {
+        "id": "progreso",
+        "texto": "Progreso del niño"
+      },
+      {
+        "id": "ajustes",
+        "texto": "Ajustes de audio"
+      },
+      {
+        "id": "privacidad",
+        "texto": "Política de privacidad"
+      },
+      {
+        "id": "resena",
+        "texto": "Dejar una reseña"
+      }
     ]
   }
 }

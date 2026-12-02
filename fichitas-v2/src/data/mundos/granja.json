@@ -1,11 +1,12 @@
 {
-  "version": 1,
+  "version": 2,
   "id": "granja",
   "nombre": {
     "es": "Granja Pío Pío",
     "en": "Pio Pio Farm"
   },
-  "notas": "Posiciones relativas al fondo completo (0 a 1 del ancho y alto de fondo.webp). Formas en celdas de ladrillo: x, y, w, h. El gris se calcula en el motor.",
+  "notas": "Posiciones relativas al fondo (0 a 1). Formas en celdas de ladrillo. Voces por momento según el guion del Drive: inicio (al empezar a armar), celebracion (al terminar), continuacion (pista hacia la pieza siguiente). Sin hablante = Peca.",
+  "imagenFondo": "assets/mundos/granja/fondo.webp",
   "fondo": [
     {
       "id": "cielo",
@@ -24,6 +25,17 @@
       "construible": false
     }
   ],
+  "orden": [
+    "tractor",
+    "granja",
+    "vaca",
+    "gallina",
+    "cerditos",
+    "arbol",
+    "sol",
+    "pajaro",
+    "luna"
+  ],
   "piezas": [
     {
       "id": "tractor",
@@ -36,25 +48,20 @@
         "x": 0.595,
         "y": 0.82
       },
-      "sonido": "granja_tractor_sonido",
-      "voces": {
-        "nombre": "granja_tractor_nombre",
-        "dato": "granja_tractor_dato"
-      },
       "forma": [
         {
           "x": 0,
           "y": 2,
           "w": 5,
           "h": 2,
-          "color": "#E53E3E"
+          "color": "#38A169"
         },
         {
           "x": 3,
           "y": 0,
           "w": 2,
           "h": 2,
-          "color": "#C53030"
+          "color": "#2F855A"
         },
         {
           "x": 1,
@@ -77,10 +84,18 @@
           "h": 2,
           "color": "#2D3748"
         }
-      ]
+      ],
+      "voces": {
+        "inicio": "granja_tractor_intro",
+        "celebracion": "granja_tractor_cierre_02",
+        "continuacion": "granja_tractor_mision",
+        "pista": "granja_tractor_dato"
+      },
+      "siguiente": "granja",
+      "escenaAlTerminar": "tractorTerminado"
     },
     {
-      "id": "granero",
+      "id": "granja",
       "nombre": {
         "es": "granja",
         "en": "farm"
@@ -89,11 +104,6 @@
       "posicion": {
         "x": 0.135,
         "y": 0.66
-      },
-      "sonido": "granja_granero_sonido",
-      "voces": {
-        "nombre": "granja_granero_nombre",
-        "dato": "granja_granero_dato"
       },
       "forma": [
         {
@@ -117,7 +127,14 @@
           "h": 2,
           "color": "#FFFFFF"
         }
-      ]
+      ],
+      "voces": {
+        "inicio": "granja_granja_intro_02",
+        "celebracion": "granja_granja_cierre",
+        "continuacion": "granja_granja_dato_02",
+        "nombre": "granja_granja_nombre"
+      },
+      "siguiente": "vaca"
     },
     {
       "id": "arbol",
@@ -129,11 +146,6 @@
       "posicion": {
         "x": 0.7,
         "y": 0.76
-      },
-      "sonido": "granja_arbol_sonido",
-      "voces": {
-        "nombre": "granja_arbol_nombre",
-        "dato": "granja_arbol_dato"
       },
       "forma": [
         {
@@ -150,7 +162,13 @@
           "h": 3,
           "color": "#8B5A2B"
         }
-      ]
+      ],
+      "voces": {
+        "inicio": "granja_arbol_intro",
+        "celebracion": "granja_arbol_cierre",
+        "continuacion": "granja_arbol_dato"
+      },
+      "siguiente": "pajaro"
     },
     {
       "id": "pajaro",
@@ -162,11 +180,6 @@
       "posicion": {
         "x": 0.405,
         "y": 0.2
-      },
-      "sonido": "granja_pajaro_sonido",
-      "voces": {
-        "nombre": "granja_pajaro_nombre",
-        "dato": "granja_pajaro_dato"
       },
       "forma": [
         {
@@ -197,7 +210,13 @@
           "h": 1,
           "color": "#ED8936"
         }
-      ]
+      ],
+      "voces": {
+        "inicio": "granja_pajaro_intro",
+        "celebracion": "granja_pajaro_cierre",
+        "continuacion": "granja_pajaro_mision"
+      },
+      "siguiente": null
     },
     {
       "id": "sol",
@@ -209,11 +228,6 @@
       "posicion": {
         "x": 0.905,
         "y": 0.12
-      },
-      "sonido": "granja_sol_sonido",
-      "voces": {
-        "nombre": "granja_sol_nombre",
-        "dato": "granja_sol_dato"
       },
       "forma": [
         {
@@ -251,7 +265,13 @@
           "h": 1,
           "color": "#F6AD55"
         }
-      ]
+      ],
+      "voces": {
+        "inicio": "granja_sol_intro",
+        "celebracion": "granja_sol_cierre",
+        "continuacion": "granja_sol_dato"
+      },
+      "siguiente": "arbol"
     },
     {
       "id": "luna",
@@ -263,11 +283,6 @@
       "posicion": {
         "x": 0.081,
         "y": 0.14
-      },
-      "sonido": "granja_luna_sonido",
-      "voces": {
-        "nombre": "granja_luna_nombre",
-        "dato": "granja_luna_dato"
       },
       "forma": [
         {
@@ -284,7 +299,13 @@
           "h": 2,
           "color": "#FAF089"
         }
-      ]
+      ],
+      "voces": {
+        "inicio": "granja_luna_intro",
+        "celebracion": "granja_luna_cierre",
+        "continuacion": "granja_luna_dato"
+      },
+      "siguiente": "cerditos"
     },
     {
       "id": "cerditos",
@@ -296,11 +317,6 @@
       "posicion": {
         "x": 0.265,
         "y": 0.74
-      },
-      "sonido": "granja_cerditos_sonido",
-      "voces": {
-        "nombre": "granja_cerditos_nombre",
-        "dato": "granja_cerditos_dato"
       },
       "forma": [
         {
@@ -359,7 +375,13 @@
           "h": 1,
           "color": "#D53F8C"
         }
-      ]
+      ],
+      "voces": {
+        "inicio": "granja_cerditos_intro",
+        "celebracion": "granja_cerditos_cierre",
+        "continuacion": "granja_cerditos_sonido"
+      },
+      "siguiente": "vaca"
     },
     {
       "id": "vaca",
@@ -371,11 +393,6 @@
       "posicion": {
         "x": 0.93,
         "y": 0.66
-      },
-      "sonido": "granja_vaca_sonido",
-      "voces": {
-        "nombre": "granja_vaca_nombre",
-        "dato": "granja_vaca_dato"
       },
       "forma": [
         {
@@ -420,7 +437,13 @@
           "h": 1,
           "color": "#2D3748"
         }
-      ]
+      ],
+      "voces": {
+        "inicio": "granja_vaca_intro",
+        "celebracion": "granja_vaca_cierre",
+        "continuacion": "granja_vaca_dato"
+      },
+      "siguiente": null
     },
     {
       "id": "gallina",
@@ -432,11 +455,6 @@
       "posicion": {
         "x": 0.23,
         "y": 0.82
-      },
-      "sonido": "granja_gallina_sonido",
-      "voces": {
-        "nombre": "granja_gallina_nombre",
-        "dato": "granja_gallina_dato"
       },
       "forma": [
         {
@@ -474,87 +492,88 @@
           "h": 1,
           "color": "#ED8936"
         }
+      ],
+      "voces": {
+        "inicio": "granja_gallina_intro",
+        "celebracion": "granja_gallina_cierre",
+        "continuacion": "granja_gallina_dato"
+      },
+      "siguiente": "pajaro"
+    }
+  ],
+  "escenas": {
+    "primeraVisita": [
+      {
+        "voz": "granja_general_nombre"
+      },
+      {
+        "voz": "granja_granja_intro_01"
+      },
+      {
+        "voz": "granja_general_dato_01"
+      }
+    ],
+    "primeraSugerencia": "tractor",
+    "regreso": [
+      {
+        "voz": "granja_general_intro_01"
+      }
+    ],
+    "eleccion": [
+      {
+        "voz": "granja_general_intro_02"
+      }
+    ],
+    "tractorTerminado": {
+      "celebracion": [
+        {
+          "voz": "granja_tractor_cierre_01"
+        }
+      ],
+      "despuesDelFundido": [
+        {
+          "voz": "granja_general_dato_02"
+        },
+        {
+          "voz": "granja_granja_dato_01"
+        }
       ]
-    }
-  ],
-  "misiones": [
-    {
-      "id": "m1",
-      "pieza": "tractor",
-      "vozInstruccion": "granja_tractor_mision",
-      "vozExito": "granja_tractor_exito",
-      "textoInstruccion": "¡Ayúdame a devolverle el color al tractor! Tócalo.",
-      "textoExito": "¡Brum, brum! El tractor ya tiene color."
     },
-    {
-      "id": "m2",
-      "pieza": "granero",
-      "vozInstruccion": "granja_granero_mision",
-      "vozExito": "granja_granero_exito",
-      "textoInstruccion": "Ahora la granja. ¿Sabes cómo se dice granja en inglés?",
-      "textoExito": "¡Farm! La granja brilla otra vez."
-    },
-    {
-      "id": "m3",
-      "pieza": "vaca",
-      "vozInstruccion": "granja_vaca_mision",
-      "vozExito": "granja_vaca_exito",
-      "textoInstruccion": "¿Dónde está la vaca? Dale color.",
-      "textoExito": "¡Muuu! Gracias por ayudar a la vaca."
-    },
-    {
-      "id": "m4",
-      "pieza": "gallina",
-      "vozInstruccion": "granja_gallina_mision",
-      "vozExito": "granja_gallina_exito",
-      "textoInstruccion": "La gallina está gris. ¡Ayúdala!",
-      "textoExito": "¡Cocorocó! La gallina está feliz."
-    },
-    {
-      "id": "m5",
-      "pieza": "cerditos",
-      "vozInstruccion": "granja_cerditos_mision",
-      "vozExito": "granja_cerditos_exito",
-      "textoInstruccion": "Cuenta los cerditos y dales color.",
-      "textoExito": "¡Uno, dos! Dos cerditos rosados."
-    },
-    {
-      "id": "m6",
-      "pieza": "arbol",
-      "vozInstruccion": "granja_arbol_mision",
-      "vozExito": "granja_arbol_exito",
-      "textoInstruccion": "El árbol perdió su verde. ¿Lo ayudas?",
-      "textoExito": "¡Qué árbol tan verde y alto!"
-    },
-    {
-      "id": "m7",
-      "pieza": "sol",
-      "vozInstruccion": "granja_sol_mision",
-      "vozExito": "granja_sol_exito",
-      "textoInstruccion": "Arriba en el cielo, el sol está gris.",
-      "textoExito": "¡El sol brilla amarillo!"
-    },
-    {
-      "id": "m8",
-      "pieza": "pajaro",
-      "vozInstruccion": "granja_pajaro_mision",
-      "vozExito": "granja_pajaro_exito",
-      "textoInstruccion": "Busca el pájaro que vuela arriba.",
-      "textoExito": "¡Pío, pío! El pájaro canta."
-    },
-    {
-      "id": "m9",
-      "pieza": "luna",
-      "vozInstruccion": "granja_luna_mision",
-      "vozExito": "granja_luna_exito",
-      "textoInstruccion": "Por último, la luna. ¡Tócala!",
-      "textoExito": "¡La luna ya brilla!"
-    }
-  ],
-  "cierre": {
-    "vozFinal": "granja_general_cierre",
-    "siguienteMundo": "ciudad",
-    "texto": "¡Lo lograste, héroe! La Granja Pío Pío recuperó todo su color."
-  },
-  "imagenFondo": "assets/mundos/granja/fondo.webp"
+    "final": [
+      {
+        "voz": "granja_general_dato_03",
+        "hablante": "romeo"
+      },
+      {
+        "voz": "granja_general_mision"
+      },
+      {
+        "voz": "granja_general_cierre_02",
+        "hablante": "romeo"
+      },
+      {
+        "voz": "granja_general_cierre_03"
+      }
+    ],
+    "estribillo": [
+      {
+        "voz": "granja_general_cierre_01"
+      }
+    ],
+    "salir": [
+      {
+        "voz": "granja_general_cierre_04"
+      }
+    ],
+    "despedida": [
+      {
+        "voz": "granja_tractor_cierre_03"
+      }
+    ],
+    "retomar": [
+      {
+        "voz": "granja_general_intro_03"
+      }
+    ]
+  }
 }
