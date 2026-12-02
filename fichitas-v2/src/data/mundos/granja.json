@@ -44,6 +44,11 @@
         "en": "tractor"
       },
       "habilidad": "lenguaje",
+      "modelo": "tractor",
+      "preview": {
+        "alto": 0.22,
+        "sombra": true
+      },
       "posicion": {
         "x": 0.595,
         "y": 0.82
@@ -101,6 +106,11 @@
         "en": "farm"
       },
       "habilidad": "lenguaje",
+      "modelo": "granja",
+      "preview": {
+        "alto": 0.34,
+        "sombra": true
+      },
       "posicion": {
         "x": 0.135,
         "y": 0.66
@@ -143,6 +153,11 @@
         "en": "tree"
       },
       "habilidad": "arriba_abajo",
+      "modelo": "arbol",
+      "preview": {
+        "alto": 0.32,
+        "sombra": true
+      },
       "posicion": {
         "x": 0.7,
         "y": 0.76
@@ -177,6 +192,10 @@
         "en": "bird"
       },
       "habilidad": "arriba_abajo",
+      "preview": {
+        "alto": 0.15,
+        "sombra": false
+      },
       "posicion": {
         "x": 0.405,
         "y": 0.2
@@ -225,6 +244,10 @@
         "en": "sun"
       },
       "habilidad": "colores",
+      "preview": {
+        "alto": 0.2,
+        "sombra": false
+      },
       "posicion": {
         "x": 0.905,
         "y": 0.12
@@ -280,6 +303,10 @@
         "en": "moon"
       },
       "habilidad": "colores",
+      "preview": {
+        "alto": 0.2,
+        "sombra": false
+      },
       "posicion": {
         "x": 0.081,
         "y": 0.14
@@ -314,6 +341,10 @@
         "en": "piglets"
       },
       "habilidad": "contar",
+      "preview": {
+        "alto": 0.17,
+        "sombra": true
+      },
       "posicion": {
         "x": 0.265,
         "y": 0.74
@@ -390,6 +421,10 @@
         "en": "cow"
       },
       "habilidad": "lenguaje",
+      "preview": {
+        "alto": 0.22,
+        "sombra": true
+      },
       "posicion": {
         "x": 0.93,
         "y": 0.66
@@ -452,6 +487,10 @@
         "en": "hen"
       },
       "habilidad": "contar",
+      "preview": {
+        "alto": 0.17,
+        "sombra": true
+      },
       "posicion": {
         "x": 0.23,
         "y": 0.82

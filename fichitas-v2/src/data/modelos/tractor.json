@@ -1,0 +1,80 @@
+{
+  "id": "tractor",
+  "version": 1,
+  "origen": "studio",
+  "nivel": 2,
+  "pasos": [
+    {
+      "forma": "rueda",
+      "w": 3,
+      "h": 8,
+      "color": "#e6ae19",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "forma": "rueda",
+      "w": 2,
+      "h": 5,
+      "color": "#e6ae19",
+      "x": 6,
+      "y": 0
+    },
+    {
+      "forma": "ladrillo",
+      "w": 8,
+      "h": 3,
+      "color": "#257969",
+      "x": 0,
+      "y": 5
+    },
+    {
+      "forma": "ladrillo",
+      "w": 3,
+      "h": 3,
+      "color": "#257969",
+      "x": 0,
+      "y": 8
+    },
+    {
+      "forma": "ladrillo",
+      "w": 4,
+      "h": 3,
+      "color": "#257969",
+      "x": 4,
+      "y": 8
+    },
+    {
+      "forma": "ladrillo",
+      "w": 3,
+      "h": 3,
+      "color": "#49a0b7",
+      "x": 0,
+      "y": 11
+    },
+    {
+      "forma": "redondo",
+      "w": 1,
+      "h": 3,
+      "color": "#94989b",
+      "x": 7,
+      "y": 11
+    },
+    {
+      "forma": "placa",
+      "w": 4,
+      "h": 1,
+      "color": "#34383d",
+      "x": 0,
+      "y": 14
+    },
+    {
+      "forma": "redondo",
+      "w": 1,
+      "h": 3,
+      "color": "#94989b",
+      "x": 7,
+      "y": 14
+    }
+  ]
+}

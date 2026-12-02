@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Phaser from "phaser";
 import { EscenaGranja } from "./EscenaGranja.js";
+import { EscenaArmado } from "./EscenaArmado.js";
 import { EventBus } from "./EventBus.js";
 import { callar, decir } from "./voz.js";
 import Icono from "../ui/Icono.jsx";
@@ -19,6 +20,8 @@ export default function JuegoGranja({ construidas = [], onProgreso, onVolver }) 
   const [progreso, setProgreso] = useState({ construidas: construidas.length, total: mundo.piezas.length });
   const [frase, setFrase] = useState(null);
   const [bordes, setBordes] = useState({ izq: true, der: true });
+  // Mientras se arma una pieza: { activo, nombre, colocadas, total }.
+  const [armado, setArmado] = useState({ activo: false });
 
   useEffect(() => {
     const onP = (p) => {
@@ -28,6 +31,7 @@ export default function JuegoGranja({ construidas = [], onProgreso, onVolver }) 
     EventBus.on("progreso:actualizado", onP);
     EventBus.on("peca:dice", setFrase);
     EventBus.on("camara:bordes", setBordes);
+    EventBus.on("armado:estado", setArmado);
 
     const juego = new Phaser.Game({
       type: Phaser.AUTO,
@@ -36,11 +40,14 @@ export default function JuegoGranja({ construidas = [], onProgreso, onVolver }) 
       scale: { mode: Phaser.Scale.RESIZE, width: "100%", height: "100%" },
     });
     juego.scene.add("granja", EscenaGranja, true, { construidas });
+    juego.scene.add("armado", EscenaArmado, false);
+    if (import.meta.env.DEV) window.__juego = juego; // para pruebas en el navegador
 
     return () => {
       EventBus.off("progreso:actualizado", onP);
       EventBus.off("peca:dice", setFrase);
       EventBus.off("camara:bordes", setBordes);
+      EventBus.off("armado:estado", setArmado);
       juego.destroy(true);
     };
     // Solo al montar: el estado inicial de piezas se pasa una vez.
@@ -48,6 +55,11 @@ export default function JuegoGranja({ construidas = [], onProgreso, onVolver }) 
   }, []);
 
   function volver() {
+    // Dentro del armado, volver lleva al mundo (el avance queda guardado).
+    if (armado.activo) {
+      EventBus.emit("armado:salir");
+      return;
+    }
     // "Aquí se queda. Hasta luego." o, con el mundo completo, la despedida del tractor.
     const completo = progreso.construidas === progreso.total;
     callar();
@@ -64,19 +76,32 @@ export default function JuegoGranja({ construidas = [], onProgreso, onVolver }) 
           onClick={volver}
           className="pointer-events-auto flex h-12 items-center gap-2 rounded-2xl bg-white/90 px-4 text-[#2D3748] shadow-md active:scale-95"
         >
-          <Icono nombre="casa" size={22} />
-          <span className="hidden sm:inline">Volver</span>
+          <Icono nombre={armado.activo ? "izquierda" : "casa"} size={22} />
+          <span className="hidden sm:inline">{armado.activo ? "Granja" : "Volver"}</span>
         </button>
 
         <div className="pointer-events-auto flex items-center gap-2 rounded-2xl bg-white/90 py-1 pl-4 pr-1 shadow-md">
-          <div className="flex gap-1.5" aria-label={`${progreso.construidas} de ${progreso.total} piezas`}>
-            {Array.from({ length: progreso.total }, (_, i) => (
-              <span
-                key={i}
-                className={`h-3.5 w-3.5 rounded-full border-2 border-[#6B46C1] ${i < progreso.construidas ? "bg-[#6B46C1]" : ""}`}
-              />
-            ))}
-          </div>
+          {armado.activo ? (
+            // Avance del armado: una barra que se llena ficha a ficha.
+            <div className="flex items-center gap-3" aria-label={`${armado.colocadas} de ${armado.total} fichas`}>
+              <span className="text-base font-bold capitalize text-[#2D3748]">{armado.nombre}</span>
+              <div className="h-3.5 w-28 overflow-hidden rounded-full bg-[#E9E3F7] sm:w-40">
+                <div
+                  className="h-full rounded-full bg-[#6B46C1] transition-[width] duration-300"
+                  style={{ width: `${(armado.colocadas / armado.total) * 100}%` }}
+                />
+              </div>
+            </div>
+          ) : (
+            <div className="flex gap-1.5" aria-label={`${progreso.construidas} de ${progreso.total} piezas`}>
+              {Array.from({ length: progreso.total }, (_, i) => (
+                <span
+                  key={i}
+                  className={`h-3.5 w-3.5 rounded-full border-2 border-[#6B46C1] ${i < progreso.construidas ? "bg-[#6B46C1]" : ""}`}
+                />
+              ))}
+            </div>
+          )}
           <button
             aria-label="Repetir"
             onClick={() => EventBus.emit("voz:repetir")}
@@ -88,7 +113,7 @@ export default function JuegoGranja({ construidas = [], onProgreso, onVolver }) 
       </div>
 
       {/* Flechas para recorrer el mundo, para quien aún no domina el arrastre */}
-      {!bordes.izq && (
+      {!armado.activo && !bordes.izq && (
         <button
           aria-label="Ver a la izquierda"
           onClick={() => EventBus.emit("camara:mover", -1)}
@@ -97,7 +122,7 @@ export default function JuegoGranja({ construidas = [], onProgreso, onVolver }) 
           <Icono nombre="izquierda" size={32} />
         </button>
       )}
-      {!bordes.der && (
+      {!armado.activo && !bordes.der && (
         <button
           aria-label="Ver a la derecha"
           onClick={() => EventBus.emit("camara:mover", 1)}
@@ -108,7 +133,12 @@ export default function JuegoGranja({ construidas = [], onProgreso, onVolver }) 
       )}
 
       {frase && (
-        <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-2xl bg-white/95 p-3 shadow-lg md:right-auto md:max-w-md">
+        <div
+          className={`pointer-events-none absolute inset-x-3 flex items-center gap-3 rounded-2xl bg-white/95 p-3 shadow-lg md:right-auto md:max-w-md ${
+            // En el armado la bandeja ocupa la parte de abajo: la burbuja sube.
+            armado.activo ? "top-[4.5rem] md:left-3" : "bottom-3"
+          }`}
+        >
           <div className="shrink-0">
             {frase.hablante === "romeo" ? <AvatarRomeo size={56} /> : <AvatarPeca size={56} />}
           </div>

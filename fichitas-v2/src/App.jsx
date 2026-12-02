@@ -1,20 +1,28 @@
 import { useEffect, useState } from "react";
-import Shell from "./estilo/Shell.jsx";
-import PantallaMundos from "./estilo/PantallaMundos.jsx";
-import MisFiguras from "./estilo/MisFiguras.jsx";
-import ModoPapa from "./estilo/ModoPapa.jsx";
-import Construir from "./estilo/Construir.jsx";
+import PantallaInicio from "./ui/PantallaInicio.jsx";
+import PuertaPadres from "./ui/PuertaPadres.jsx";
 import JuegoGranja from "./game/JuegoGranja.jsx";
-import { CONSTRUIBLES } from "./estilo/datos.js";
-import { desbloquearAudio, setIdioma } from "./game/voz.js";
+import { desbloquearAudio, reproducirVoz } from "./game/voz.js";
+import { leerConstruidas, guardarConstruidas } from "./game/guardado.js";
+import inicio from "./data/inicio.json";
 
-// Prueba del estilo de GPT (rama propuestas-interfaz).
+// Progreso de un mundo a partir de sus piezas terminadas.
+function resumen(m, piezas) {
+  return {
+    construidas: piezas.length,
+    // Una estrella por cada tercio del mundo completado.
+    estrellas: Math.floor((piezas.length / m.totalPiezas) * m.estrellasTotal),
+    piezas,
+  };
+}
+
 export default function App() {
-  const [pantalla, setPantalla] = useState("menu"); // menu | juego | construir
-  const [seccion, setSeccion] = useState("mundos"); // mundos | figuras | papa
-  const [hechas, setHechas] = useState([]); // ids de figuras construidas (en memoria por ahora)
-  const [idioma, setIdiomaUI] = useState("es");
-  const [sonidos, setSonidos] = useState(true);
+  const [pantalla, setPantalla] = useState("inicio");
+  const [padresAbierto, setPadresAbierto] = useState(false);
+  // El progreso se lee del dispositivo y se guarda en cada cambio.
+  const [progreso, setProgreso] = useState(() =>
+    Object.fromEntries(inicio.mundos.map((m) => [m.id, resumen(m, leerConstruidas(m.id))])),
+  );
 
   // iPhone solo deja sonar audio después de un toque: se desbloquea con el primero.
   useEffect(() => {
@@ -22,47 +30,43 @@ export default function App() {
     return () => window.removeEventListener("pointerdown", desbloquearAudio);
   }, []);
 
-  function cambiarIdioma(nuevo) {
-    setIdiomaUI(nuevo);
-    setIdioma(nuevo);
+  function alProgresar(mundoId, p) {
+    const m = inicio.mundos.find((x) => x.id === mundoId);
+    guardarConstruidas(mundoId, p.piezas);
+    setProgreso((prev) => ({ ...prev, [mundoId]: resumen(m, p.piezas) }));
   }
 
-  // "Seguir con…": abre el modo construir si esa figura ya lo tiene; si no, el mundo.
-  function seguirCon(id) {
-    setPantalla(CONSTRUIBLES.has(id) ? "construir" : "juego");
-  }
-
-  if (pantalla === "juego") {
-    return <JuegoGranja construidas={hechas} onProgreso={(p) => setHechas(p.piezas)} onVolver={() => setPantalla("menu")} />;
-  }
-
-  if (pantalla === "construir") {
-    return (
-      <Construir
-        onTerminar={() => {
-          setHechas((h) => (h.includes("tractor") ? h : [...h, "tractor"]));
-          setPantalla("menu");
-          setSeccion("figuras");
-        }}
-        onSalir={() => setPantalla("menu")}
-      />
-    );
+  function onAccion(accion) {
+    switch (accion) {
+      case "repetir_voz":
+        reproducirVoz(inicio.personaje.voz);
+        break;
+      case "entrar_mundo":
+        setPantalla("granja");
+        break;
+      case "abrir_padres":
+        setPadresAbierto(true);
+        break;
+      case "ir_inicio":
+        setPantalla("inicio");
+        break;
+      default:
+        break;
+    }
   }
 
   return (
-    <Shell seccion={seccion} onSeccion={setSeccion}>
-      {seccion === "mundos" && <PantallaMundos hechas={hechas} onJugar={() => setPantalla("juego")} onSeguir={seguirCon} />}
-      {seccion === "figuras" && <MisFiguras hechas={hechas} />}
-      {seccion === "papa" && (
-        <ModoPapa
-          hechas={hechas}
-          idioma={idioma}
-          onIdioma={cambiarIdioma}
-          sonidos={sonidos}
-          onSonidos={setSonidos}
-          onVolver={() => setSeccion("mundos")}
+    <div className="flex h-full flex-col">
+      {pantalla === "inicio" ? (
+        <PantallaInicio progreso={progreso} onAccion={onAccion} />
+      ) : (
+        <JuegoGranja
+          construidas={progreso.granja.piezas}
+          onProgreso={(p) => alProgresar("granja", p)}
+          onVolver={() => setPantalla("inicio")}
         />
       )}
-    </Shell>
+      {padresAbierto && <PuertaPadres onCerrar={() => setPadresAbierto(false)} />}
+    </div>
   );
 }

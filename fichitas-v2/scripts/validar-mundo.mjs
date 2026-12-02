@@ -3,6 +3,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { validarModelo } from "../src/armado/modelo.js";
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const idMundo = process.argv[2] ?? "granja";
@@ -31,6 +32,8 @@ const usar = (voz, donde) => {
   else vocesUsadas.add(voz);
 };
 
+let modelos = 0;
+const sinModelo = [];
 for (const p of mundo.piezas) {
   const donde = `pieza "${p.id}"`;
   if (!p.nombre?.es || !p.nombre?.en) errores.push(`${donde}: falta nombre en es o en`);
@@ -47,7 +50,17 @@ for (const p of mundo.piezas) {
     errores.push(`${donde}: "siguiente" apunta a "${p.siguiente}", que no existe`);
   if (p.escenaAlTerminar && !mundo.escenas?.[p.escenaAlTerminar])
     errores.push(`${donde}: la escena "${p.escenaAlTerminar}" no existe`);
+  if (!(p.preview?.alto > 0 && p.preview.alto <= 1)) errores.push(`${donde}: falta "preview.alto" (fracción del alto del mundo)`);
+  if (p.modelo) {
+    const rutaModelo = resolve(raiz, `src/data/modelos/${p.modelo}.json`);
+    if (!existsSync(rutaModelo)) errores.push(`${donde}: no existe el modelo src/data/modelos/${p.modelo}.json`);
+    else {
+      modelos++;
+      errores.push(...validarModelo(JSON.parse(readFileSync(rutaModelo, "utf8")), `modelo "${p.modelo}"`));
+    }
+  } else sinModelo.push(p.id);
 }
+if (sinModelo.length) avisos.push(`piezas sin modelo de armado todavía (se completan al tocarlas): ${sinModelo.join(", ")}`);
 
 // ---- Orden por defecto ----
 const orden = mundo.orden ?? [];
@@ -86,4 +99,4 @@ if (errores.length) {
   console.error(`\n${errores.length} error(es) en ${mundo.id}`);
   process.exit(1);
 }
-console.log(`ok: ${mundo.id} válido (${mundo.piezas.length} piezas, ${vocesUsadas.size} voces, todas con audio es/en)`);
+console.log(`ok: ${mundo.id} válido (${mundo.piezas.length} piezas, ${modelos} con modelo de armado, ${vocesUsadas.size} voces con audio es/en)`);

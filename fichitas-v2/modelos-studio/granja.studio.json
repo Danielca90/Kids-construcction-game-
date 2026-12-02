@@ -1,0 +1,116 @@
+{
+ "version": 1,
+ "sprites": [],
+ "pieces": [
+  {
+   "id": 1,
+   "asset": "brick_2x2_h3_d24_t10_f1_s1_o1_be3445",
+   "position": [
+    8,
+    0,
+    0
+   ]
+  },
+  {
+   "id": 2,
+   "asset": "brick_2x2_h3_d24_t10_f1_s1_o1_e6ded1",
+   "position": [
+    24,
+    0,
+    0
+   ]
+  },
+  {
+   "id": 3,
+   "asset": "brick_2x2_h3_d24_t10_f1_s1_o1_be3445",
+   "position": [
+    40,
+    0,
+    0
+   ]
+  },
+  {
+   "id": 4,
+   "asset": "brick_2x2_h3_d24_t10_f1_s1_o1_be3445",
+   "position": [
+    8,
+    9.6,
+    0
+   ]
+  },
+  {
+   "id": 5,
+   "asset": "brick_2x2_h3_d24_t10_f1_s1_o1_e6ded1",
+   "position": [
+    24,
+    9.6,
+    0
+   ]
+  },
+  {
+   "id": 6,
+   "asset": "brick_2x2_h3_d24_t10_f1_s1_o1_be3445",
+   "position": [
+    40,
+    9.6,
+    0
+   ]
+  },
+  {
+   "id": 7,
+   "asset": "brick_6x2_h3_d24_t10_f1_s1_o1_be3445",
+   "position": [
+    24,
+    19.2,
+    0
+   ]
+  },
+  {
+   "id": 8,
+   "asset": "slope_2x2_h3_d24_t10_f1_s1_o1_be3445",
+   "position": [
+    8,
+    28.8,
+    0
+   ],
+   "turns": 2
+  },
+  {
+   "id": 9,
+   "asset": "brick_2x2_h3_d24_t10_f1_s1_o1_e6ded1",
+   "position": [
+    24,
+    28.8,
+    0
+   ]
+  },
+  {
+   "id": 10,
+   "asset": "slope_2x2_h3_d24_t10_f1_s1_o1_be3445",
+   "position": [
+    40,
+    28.8,
+    0
+   ]
+  },
+  {
+   "id": 11,
+   "asset": "slope_2x2_h3_d24_t10_f1_s1_o1_be3445",
+   "position": [
+    16,
+    38.4,
+    0
+   ],
+   "turns": 2
+  },
+  {
+   "id": 12,
+   "asset": "slope_2x2_h3_d24_t10_f1_s1_o1_be3445",
+   "position": [
+    32,
+    38.4,
+    0
+   ]
+  }
+ ]
+}

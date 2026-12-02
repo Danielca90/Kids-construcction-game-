@@ -96,6 +96,11 @@ export function callar() {
   canal?.pause();
 }
 
+// true mientras Peca o Romeo están hablando.
+export function hablando() {
+  return !!canal && !canal.paused && !canal.ended;
+}
+
 export function repetirUltimo() {
   return decir(ultima);
 }

@@ -1,0 +1,116 @@
+{
+  "id": "granja",
+  "version": 1,
+  "origen": "studio",
+  "nivel": 2,
+  "pasos": [
+    {
+      "forma": "ladrillo",
+      "w": 2,
+      "h": 3,
+      "color": "#be3445",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "forma": "ladrillo",
+      "w": 2,
+      "h": 3,
+      "color": "#e6ded1",
+      "x": 2,
+      "y": 0
+    },
+    {
+      "forma": "ladrillo",
+      "w": 2,
+      "h": 3,
+      "color": "#be3445",
+      "x": 4,
+      "y": 0
+    },
+    {
+      "forma": "ladrillo",
+      "w": 2,
+      "h": 3,
+      "color": "#be3445",
+      "x": 0,
+      "y": 3
+    },
+    {
+      "forma": "ladrillo",
+      "w": 2,
+      "h": 3,
+      "color": "#e6ded1",
+      "x": 2,
+      "y": 3
+    },
+    {
+      "forma": "ladrillo",
+      "w": 2,
+      "h": 3,
+      "color": "#be3445",
+      "x": 4,
+      "y": 3
+    },
+    {
+      "forma": "ladrillo",
+      "w": 6,
+      "h": 3,
+      "color": "#be3445",
+      "x": 0,
+      "y": 6
+    },
+    {
+      "forma": "teja",
+      "w": 2,
+      "h": 3,
+      "color": "#be3445",
+      "x": 0,
+      "y": 9,
+      "plano": 1,
+      "dir": -1
+    },
+    {
+      "forma": "ladrillo",
+      "w": 2,
+      "h": 3,
+      "color": "#e6ded1",
+      "x": 2,
+      "y": 9
+    },
+    {
+      "forma": "teja",
+      "w": 2,
+      "h": 3,
+      "color": "#be3445",
+      "x": 4,
+      "y": 9,
+      "plano": 1,
+      "dir": 1
+    },
+    {
+      "forma": "teja",
+      "w": 2,
+      "h": 3,
+      "color": "#be3445",
+      "x": 1,
+      "y": 12,
+      "plano": 1,
+      "dir": -1
+    },
+    {
+      "forma": "teja",
+      "w": 2,
+      "h": 3,
+      "color": "#be3445",
+      "x": 3,
+      "y": 12,
+      "plano": 1,
+      "dir": 1
+    }
+  ],
+  "sobres": [
+    0,
+    8
+  ]
+}

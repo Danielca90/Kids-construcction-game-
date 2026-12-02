@@ -1,7 +1,12 @@
 import Phaser from "phaser";
 import mundo from "../data/mundos/granja.json";
 import { EventBus } from "./EventBus.js";
-import { decir, repetirUltimo } from "./voz.js";
+import { decir, callar, repetirUltimo } from "./voz.js";
+import { leerArmado } from "./guardado.js";
+import { prepararModelo } from "../armado/modelo.js";
+
+// Los modelos de armado se cargan solo al tocar su pieza (el mundo no los necesita).
+const cargadoresModelo = import.meta.glob("../data/modelos/*.json", { import: "default" });
 
 // ---- Colores ----
 const aRgb = (hex) => {
@@ -20,8 +25,6 @@ const enGris = (rgb) => {
 
 const UMBRAL_ARRASTRE = 12; // px de pantalla: menos que esto es un toque
 
-// Alto de cada ilustración como fracción del alto del mundo (escala aproximada del paisaje).
-const ALTURAS = { granja: 0.34, arbol: 0.32, tractor: 0.22, vaca: 0.22, cerditos: 0.17, gallina: 0.17, pajaro: 0.15, sol: 0.2, luna: 0.2 };
 const piezaPorId = new Map(mundo.piezas.map((p) => [p.id, p]));
 
 // Escena del mundo Granja. El mundo es más ancho que la pantalla: el niño lo
@@ -40,6 +43,7 @@ export class EscenaGranja extends Phaser.Scene {
     this.arrastre = null;
     this.arrastrando = false;
     this.bordes = { izq: null, der: null };
+    this.abriendo = false;
   }
 
   preload() {
@@ -74,6 +78,7 @@ export class EscenaGranja extends Phaser.Scene {
       EventBus.off("camara:mover", this.moverCamara, this);
       this.scale.off(Phaser.Scale.Events.RESIZE, this.ajustarZoom, this);
     };
+    this.events.on(Phaser.Scenes.Events.WAKE, (_sys, datos) => this.alVolverDelArmado(datos));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, limpiar);
     this.events.once(Phaser.Scenes.Events.DESTROY, limpiar);
 
@@ -143,6 +148,7 @@ export class EscenaGranja extends Phaser.Scene {
   }
 
   moverCamara(direccion) {
+    if (this.sys.isSleeping()) return;
     const camara = this.cameras.main;
     const paso = camara.worldView.width * 0.6 * direccion;
     camara.pan(camara.midPoint.x + paso, this.altoMundo / 2, 600, "Sine.easeInOut", true);
@@ -169,7 +175,7 @@ export class EscenaGranja extends Phaser.Scene {
 
     if (conImagen) {
       // Alto en pantalla como fracción del alto del mundo, según la pieza.
-      alto = (ALTURAS[p.id] ?? 0.2) * this.altoMundo;
+      alto = (p.preview?.alto ?? 0.2) * this.altoMundo;
       color = this.add.image(0, 0, `${p.id}_color`);
       ancho = (color.width / color.height) * alto;
       color.setDisplaySize(ancho, alto);
@@ -186,7 +192,7 @@ export class EscenaGranja extends Phaser.Scene {
     }
 
     const sombra = this.add.graphics();
-    sombra.fillStyle(0x000000, p.id === "sol" || p.id === "luna" || p.id === "pajaro" ? 0 : 0.18);
+    sombra.fillStyle(0x000000, p.preview?.sombra === false ? 0 : 0.18);
     sombra.fillEllipse(0, alto / 2 - c * 0.2, ancho * 0.8, c * 0.9);
 
     const hecha = this.construidas.has(p.id);
@@ -266,9 +272,50 @@ export class EscenaGranja extends Phaser.Scene {
       return;
     }
 
-    // Provisional hasta el modo construir: tocar la pieza la completa.
     const eraSugerida = p.id === this.sugerida;
     const previas = eraSugerida ? [] : mundo.escenas.eleccion; // "¡Vamos allá!": Peca sigue su elección
+    // Con modelo, se arma en su propia escena; sin modelo todavía, tocarla la completa.
+    if (p.modelo) this.abrirArmado(p, previas);
+    else this.completarPieza(p, previas);
+  }
+
+  // El mundo se duerme (conserva cámara y estado) y se abre el armado de la pieza.
+  async abrirArmado(p, previas) {
+    if (this.abriendo) return;
+    this.abriendo = true;
+    this.indicador.setVisible(false);
+    callar();
+    try {
+      const cargar = cargadoresModelo[`../data/modelos/${p.modelo}.json`];
+      if (!cargar) throw new Error(`no existe el modelo "${p.modelo}"`);
+      const modelo = prepararModelo(await cargar());
+      this.scene.launch("armado", {
+        mundoId: mundo.id,
+        escenaMundo: this.scene.key,
+        pieza: p,
+        modelo,
+        paso: leerArmado(mundo.id, p.id, modelo.firma),
+        vocesInicio: [...previas, { voz: p.voces.inicio }],
+      });
+      this.scene.sleep();
+    } catch (e) {
+      console.error("[armado]", e);
+      this.completarPieza(p, previas); // si el modelo falla, el niño no se queda trabado
+    } finally {
+      this.abriendo = false;
+    }
+  }
+
+  alVolverDelArmado(datos) {
+    const p = datos && piezaPorId.get(datos.piezaId);
+    if (!p) return;
+    if (datos.terminada) this.completarPieza(p, []);
+    else this.mostrarSugerencia();
+  }
+
+  // La pieza recupera su color y Peca celebra y deja la pista hacia la siguiente.
+  completarPieza(p, previas) {
+    const pieza = this.piezas.get(p.id);
     this.construidas.add(p.id);
     this.tweens.add({ targets: pieza.color, alpha: 1, duration: 500 });
     this.tweens.add({ targets: pieza.gris, alpha: 0, duration: 500 });
@@ -296,6 +343,7 @@ export class EscenaGranja extends Phaser.Scene {
   }
 
   repetirInstruccion() {
+    if (this.sys.isSleeping()) return; // durante el armado, repite el armado
     repetirUltimo();
     if (!this.terminado && this.sugerida) this.viajarA(this.posicionX(this.sugerida));
   }
