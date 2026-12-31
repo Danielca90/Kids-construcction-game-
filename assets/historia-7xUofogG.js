@@ -1,0 +1,1 @@
+import{C as e,h as t,x as n}from"./index-483SRAP9.js";var r=[],i=null,a=0,o=null;n.on(`historia:continuar`,()=>o?.());function s({voz:s=!0}={}){a++;for(let e of r)e.resolver(!1);r=[],i&&=(i.cerrando||(i.id&&i.id!==`repetir`&&e(`escena`,{id:i.id,completa:!1}),i.resolver(!1),n.emit(`historia:cerrar`)),null),o?.(),s&&t()}export{s as t};
