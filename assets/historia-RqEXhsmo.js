@@ -1,0 +1,1 @@
+import{S as e,h as t,w as n}from"./index-r7pcE2u4.js";var r=[],i=null,a=0,o=null;e.on(`historia:continuar`,()=>o?.());function s({voz:s=!0}={}){a++;for(let e of r)e.resolver(!1);r=[],i&&=(i.cerrando||(i.id&&i.id!==`repetir`&&n(`escena`,{id:i.id,completa:!1}),i.resolver(!1),e.emit(`historia:cerrar`)),null),o?.(),s&&t()}export{s as t};
